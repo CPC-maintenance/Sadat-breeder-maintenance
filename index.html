@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPC Poultry — شركة القاهرة للدواجن | نظام صيانة قطاع الأمهات</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .tab-fade { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media print {
+      header nav, .mobile-bottom-nav, .hdr-actions, #toast, .no-print, form, #farmSelector, #loginGate, #changePassModal, #systemSchemaFooter { display: none !important; }
+      body { background: #fff !important; }
+      main { max-width: 100% !important; padding: 0 !important; }
+      .tab-view { display: block !important; page-break-after: always; }
+      .shadow-sm, .shadow, .shadow-md { box-shadow: none !important; }
+    }
+  </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { 800: '#1e293b', 900: '#0f172a', 950: '#020617' },
+            tealbrand: { 50: '#f0fdfa', 100: '#ccfbf1', 600: '#0d9488', 700: '#0f766e', 800: '#115e59', 900: '#134e4a' }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- بوابة تسجيل الدخول / التسجيل -->
+  <div id="loginGate" class="fixed inset-0 z-50 bg-navy-950/90 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl p-6 space-y-4 my-auto">
+      <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+        <div class="w-11 h-11 rounded-xl bg-tealbrand-700 text-white flex items-center justify-center text-lg font-black">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+          <h2 class="font-black text-navy-900 text-base">بوابة مهندسي الصيانة — شركة القاهرة للدواجن</h2>
+          <p class="text-xs text-slate-500">CPC Poultry — سجّل دخولك بالاسم أو الإيميل</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+        <button type="button" id="authTabLogin" onclick="switchAuthMode('login')" class="py-2 rounded-lg text-xs font-black bg-white text-navy-900 shadow-sm transition">
+          تسجيل الدخول
+        </button>
+        <button type="button" id="authTabRegister" onclick="switchAuthMode('register')" class="py-2 rounded-lg text-xs font-bold text-slate-600 transition">
+          تسجيل حساب جديد
+        </button>
+      </div>
+
+      <!-- نموذج الدخول -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">الاسم / اسم المستخدم / البريد الإلكتروني</label>
+          <input id="loginUser" required placeholder="مثال: admin أو email@cpc.com أو ضيف" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور (اتركها فارغة لحساب الضيف)</label>
+          <input id="loginPass" type="password" placeholder="أدخل كلمة المرور" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold" />
+        </div>
+        <p id="loginError" class="text-xs font-bold text-rose-600 hidden"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-sm font-black transition">
+          تسجيل الدخول
+        </button>
+      </form>
+
+      <!-- نموذج التسجيل -->
+      <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-3 hidden">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">الاسم الكامل (عربي أو إنجليزي)</label>
+          <input id="regName" required placeholder="مثال: أحمد علي أو Ahmed Hassan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold" />
+        </div>
+        <div id="regEmailWrap">
+          <label class="block text-xs font-bold text-slate-600 mb-1">البريد الإلكتروني (مطلوب لتغيير الباسورد لاحقاً)</label>
+          <input id="regEmail" type="email" placeholder="example@cpc-poultry.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold font-mono" />
+        </div>
+        <div id="regPassWrap">
+          <label class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور</label>
+          <input id="regPass" type="password" required placeholder="أدخل كلمة المرور" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">المنصب / الدور</label>
+            <select id="regRole" onchange="toggleRegFarm()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50">
+              <option value="رئيس قطاع">رئيس قطاع</option>
+              <option value="مدير قطاع">مدير قطاع</option>
+              <option value="نائب مدير قطاع">نائب مدير قطاع</option>
+              <option value="مدير تشغيل">مدير تشغيل</option>
+              <option value="مدير المنطقة">مدير المنطقة</option>
+              <option value="مدير صيانة">مدير صيانة</option>
+              <option value="مشرف صيانة">مشرف صيانة</option>
+              <option value="مدير مزارع">مدير مزارع</option>
+              <option value="رئيس قسم الإنتاج">رئيس قسم الإنتاج</option>
+              <option value="رئيس قسم التربية">رئيس قسم التربية</option>
+              <option value="مدير مزرعة">مدير مزرعة</option>
+              <option value="نائب مدير مزرعة">نائب مدير مزرعة</option>
+              <option value="ضيف">ضيف (بدون باسورد)</option>
+            </select>
+          </div>
+          <div id="regFarmWrap">
+            <label class="block text-xs font-bold text-slate-600 mb-1">المزرعة</label>
+            <select id="regFarm" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50">
+              <option value="مزرعة 1">مزرعة 1</option>
+              <option value="مزرعة 2">مزرعة 2</option>
+              <option value="مزرعة 3">مزرعة 3</option>
+              <option value="مزرعة 4">مزرعة 4</option>
+              <option value="مزرعة 5">مزرعة 5</option>
+              <option value="مزرعة 6">مزرعة 6</option>
+              <option value="مزرعة 7">مزرعة 7</option>
+            </select>
+          </div>
+        </div>
+        <p id="regError" class="text-xs font-bold text-rose-600 hidden"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-black transition">
+          إنشاء الحساب والدخول
+        </button>
+      </form>
+
+      <div class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+        <div class="font-bold text-slate-700">حسابات افتراضية جاهزة:</div>
+        <div>• مدير صيانة: <span class="font-mono">admin</span> / <span class="font-mono">cpc123</span></div>
+        <div>• مزرعة 1..7: <span class="font-mono">farm1..farm7</span> / <span class="font-mono">1234</span></div>
+        <div>• دخول سريع كضيف: اكتب <span class="font-mono">ضيف</span> واترك الباسورد فارغاً.</div>
+        <div class="flex flex-wrap gap-2 pt-1.5">
+          <button type="button" onclick="pullFullBundleFromSheet(false)" class="px-2.5 py-1 rounded-lg bg-tealbrand-700 text-white text-[11px] font-bold">سحب الحسابات من الشيت</button>
+          <button type="button" onclick="downloadHTMLWithUsers()" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">تحميل نسخة بالحسابات (HTML)</button>
+          <button type="button" onclick="exportUsersJSON()" class="px-2.5 py-1 rounded-lg bg-navy-900 text-white text-[11px] font-bold">تصدير الحسابات</button>
+          <label class="px-2.5 py-1 rounded-lg bg-slate-700 text-white text-[11px] font-bold cursor-pointer">
+            استيراد الحسابات
+            <input type="file" accept=".json,application/json" onchange="importUsersJSON(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تغيير كلمة المرور عبر الإيميل -->
+  <div id="changePassModal" class="fixed inset-0 z-50 bg-navy-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-black text-navy-900 text-base flex items-center gap-2">
+          <i class="fa-solid fa-key text-tealbrand-600"></i>
+          تغيير كلمة المرور عبر الإيميل
+        </h3>
+        <button type="button" onclick="closeChangePassModal()" class="text-slate-400 hover:text-rose-600 font-black text-lg">×</button>
+      </div>
+      <form onsubmit="handleChangePasswordByEmail(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">البريد الإلكتروني المسجّل للحساب</label>
+          <input id="cpEmail" type="email" required placeholder="أدخل إيميلك المسجل" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور الجديدة</label>
+          <input id="cpNewPass" type="password" required minlength="3" placeholder="أدخل كلمة المرور الجديدة" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">تأكيد كلمة المرور الجديدة</label>
+          <input id="cpConfirmPass" type="password" required minlength="3" placeholder="أعد إدخال كلمة المرور" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold" />
+        </div>
+        <p id="cpMsg" class="text-xs font-bold hidden"></p>
+        <div class="flex gap-2 pt-1">
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs font-black transition">حفظ الباسورد الجديد</button>
+          <button type="button" onclick="closeChangePassModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- الهيدر -->
+  <header class="bg-navy-900 text-white sticky top-0 z-30 shadow">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-base sm:text-lg font-black flex items-center gap-2 flex-wrap">
+          <i class="fa-solid fa-industry text-tealbrand-400"></i>
+          <span>شركة القاهرة للدواجن</span>
+          <span class="px-2 py-0.5 rounded-lg bg-tealbrand-600/30 border border-tealbrand-400/40 text-tealbrand-200 text-xs font-black">CPC Poultry</span>
+          <span class="text-sm font-bold text-slate-200">— نظام صيانة قطاع الأمهات</span>
+          <span id="liveAutoBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-black">تلقائي نشط</span>
+          <span id="pendingLocalBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[10px] font-black">معلّق محلياً: 0</span>
+        </h1>
+        <p class="text-[11px] text-slate-300 mt-0.5">
+          7 مزارع (39 عنبراً) • 4 محولات + بئر 50 حصان • المستخدم: <span id="activeUserLabel" class="font-bold text-tealbrand-300">-</span>
+          <span id="activeUserEmailBadge" class="text-slate-400 font-mono mr-1"></span>
+          <span id="pendingConfirmHeaderBadge" class="text-amber-300 font-bold mr-1"></span>
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 hdr-actions">
+        <button onclick="pullFullBundleFromSheet(false)" class="px-3 py-2 rounded-xl bg-tealbrand-600 text-white hover:bg-tealbrand-700 text-xs font-black transition flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate"></i><span>سحب الآن</span>
+        </button>
+        <button onclick="openChangePassModal()" class="px-3 py-2 rounded-xl bg-slate-700 text-white hover:bg-slate-600 text-xs font-black transition flex items-center gap-1.5">
+          <i class="fa-solid fa-key"></i><span>تغيير الباسورد</span>
+        </button>
+        <button onclick="window.print()" class="px-3 py-2 rounded-xl bg-tealbrand-600 text-white hover:bg-tealbrand-700 text-xs font-black transition flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-print"></i><span>طباعة</span>
+        </button>
+        <button onclick="exportJSON()" class="px-3 py-2 rounded-xl bg-navy-800 text-white border border-white/20 hover:bg-navy-950 text-xs font-black transition flex items-center gap-1.5">
+          <i class="fa-solid fa-database"></i><span>نسخة JSON</span>
+        </button>
+        <button onclick="downloadHTMLWithUsers()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-black transition flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-file-code"></i><span>نسخة بالحسابات</span>
+        </button>
+        <button onclick="shareHTMLWithUsers()" class="px-3 py-2 rounded-xl bg-tealbrand-700 text-white hover:bg-tealbrand-800 text-xs font-black transition flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-share-nodes"></i><span>إرسال</span>
+        </button>
+        <label class="px-3 py-2 rounded-xl bg-white/15 text-white border border-white/25 hover:bg-white/25 text-xs font-black transition flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-upload"></i><span>استعادة</span>
+          <input type="file" accept=".json,application/json" onchange="importJSON(event)" class="hidden" />
+        </label>
+        <button onclick="exportCSV()" class="px-3 py-2 rounded-xl bg-white text-tealbrand-900 hover:bg-tealbrand-50 text-xs font-black transition flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-file-csv"></i><span>CSV</span>
+        </button>
+        <button id="resetFaultsBtn" onclick="handleResetFaults()" class="px-3 py-2 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 text-xs font-black transition flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate-left"></i><span>تصفير الأعطال</span>
+        </button>
+        <button onclick="logout()" class="px-3 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-700 text-white text-xs font-black transition flex items-center gap-1.5">
+          <i class="fa-solid fa-right-from-bracket"></i><span>خروج</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- شريط التبويبات -->
+    <nav class="bg-white border-b border-slate-200 text-slate-700 hidden md:block">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap gap-2">
+        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-tab px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-tealbrand-700 text-white transition">لوحة التحكم والبنية</button>
+        <button data-tab="farms" onclick="switchTab('farms')" class="nav-tab px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">المزارع والعنابر</button>
+        <button data-tab="faults" onclick="switchTab('faults')" class="nav-tab px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">الأعطال والأولويات</button>
+        <button data-tab="pm" onclick="switchTab('pm')" class="nav-tab px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">الفحص الوقائي (PM)</button>
+        <button data-tab="prep" onclick="switchTab('prep')" class="nav-tab px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">تجهيز المزارع ونواقصها</button>
+        <button data-tab="inventory" onclick="switchTab('inventory')" class="nav-tab px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">المخازن وصرف القطع</button>
+        <button id="navTabUsers" data-tab="users" onclick="switchTab('users')" class="nav-tab hidden px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">إدارة المستخدمين والصلاحيات</button>
+        <button data-tab="sync" onclick="switchTab('sync')" class="nav-tab px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">مزامنة Google Sheets</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-20 md:bottom-5 left-5 z-50 hidden max-w-sm px-4 py-3 rounded-xl bg-navy-900 text-white text-xs sm:text-sm font-bold shadow-2xl border border-tealbrand-500/40"></div>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 pb-24 md:pb-6 space-y-6">
+
+    <!-- 1. لوحة التحكم -->
+    <section id="tab-dashboard" class="tab-view tab-fade space-y-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-bold text-slate-500">إجمالي العنابر</p>
+          <p class="text-3xl font-black text-navy-900 mt-1">39</p>
+          <p class="text-[11px] text-tealbrand-700 font-semibold mt-1">طول العنبر 120م • Fancom F37</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-rose-200 bg-rose-50/30 p-4 shadow-sm">
+          <p class="text-xs font-bold text-rose-700">الأعطال المفتوحة</p>
+          <p id="kpiOpenFaults" class="text-3xl font-black text-rose-700 mt-1">0</p>
+          <p id="kpiP1Count" class="text-[11px] text-rose-600 font-semibold mt-1">P1 حرجة: 0</p>
+          <p id="kpiPendingConfirm" class="text-[11px] text-amber-700 font-bold mt-0.5">بانتظار تأكيد المدير: 0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-bold text-slate-500">أصناف المخزن</p>
+          <p id="kpiInvItems" class="text-3xl font-black text-navy-900 mt-1">0</p>
+          <p id="kpiInvUnits" class="text-[11px] text-slate-500 font-semibold mt-1">إجمالي الوحدات: 0</p>
+          <p id="kpiLowStock" class="text-[11px] text-rose-600 font-black mt-0.5">نواقص تحت الحد: 0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-bold text-slate-500">قطع مستبدلة / خطط تجهيز</p>
+          <p id="kpiReplaced" class="text-3xl font-black text-tealbrand-700 mt-1">0</p>
+          <p id="kpiPmCount" class="text-[11px] text-slate-500 font-semibold mt-1">سجلات فحص PM: 0</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+          <h2 class="font-black text-navy-900 flex items-center gap-2"><i class="fa-solid fa-bolt text-amber-500"></i>البنية التحتية والطاقة (أولوية P1)</h2>
+          <span class="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-full">حرجة جداً</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-right">
+            <thead class="bg-slate-50 text-slate-600 text-xs border-b border-slate-200">
+              <tr><th class="py-3 px-4 font-bold">الوحدة</th><th class="py-3 px-4 font-bold">السعة / المواصفة</th><th class="py-3 px-4 font-bold">التغذية</th><th class="py-3 px-4 font-bold">الأولوية</th></tr>
+            </thead>
+            <tbody id="infraBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. المزارع والعنابر -->
+    <section id="tab-farms" class="tab-view tab-fade hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <h2 class="font-black text-navy-900 text-sm mb-3">اختر المزرعة (1 إلى 7)</h2>
+        <div id="farmSelector" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="space-y-4">
+          <div id="farmDetails" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3"></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 no-print">
+              <h3 class="font-black text-navy-900 text-sm">تقرير المزرعة للطباعة أو WhatsApp</h3>
+              <div class="flex gap-2">
+                <button type="button" onclick="copyFarmWhatsApp()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">نسخ لـ WhatsApp</button>
+                <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">طباعة التقرير</button>
+              </div>
+            </div>
+            <textarea id="farmReportBox" rows="9" readonly class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono leading-relaxed"></textarea>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="font-black text-navy-900 mb-1 flex items-center gap-2"><i class="fa-solid fa-boxes-stacked text-tealbrand-600"></i>قطع الغيار المستبدلة داخل المزرعة</h3>
+          <p class="text-xs text-slate-500 mb-3">تُضاف تلقائياً عند صرف أي قطعة غيار من تبويب «المخازن وصرف القطع».</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-right">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr><th class="py-2.5 px-3 font-bold">التاريخ</th><th class="py-2.5 px-3 font-bold">العنبر</th><th class="py-2.5 px-3 font-bold">الصنف</th><th class="py-2.5 px-3 font-bold">العدد</th><th class="py-2.5 px-3 font-bold">البلاغ/السبب</th></tr>
+              </thead>
+              <tbody id="farmReplacedBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. الأعطال والأولويات -->
+    <section id="tab-faults" class="tab-view tab-fade hidden space-y-6">
+      <div id="customSectionsCard" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm no-print">
+        <h3 class="font-black text-navy-900 text-sm mb-2">إدارة أقسام الأعطال يدوياً (تكييفات المزرعة، سباكة، إلخ)</h3>
+        <form onsubmit="addCustomSection(event)" class="flex flex-wrap gap-2 mb-3">
+          <input id="newSectionInput" placeholder="مثال: تكييف ثلاجة البيض أو سباكة" required class="flex-1 min-w-[220px] px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">إضافة قسم</button>
+        </form>
+        <div id="customSectionsList" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div id="faultFormCard" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="font-black text-navy-900 flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-rose-500"></i>تسجيل بلاغ عطل جديد</h2>
+          <span id="faultPermHint" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200"></span>
+        </div>
+        <form onsubmit="addFault(event)" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label><input id="fDate" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold" /></div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">المزرعة / البنية</label>
+              <select id="fFarm" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50">
+                <option value="البنية التحتية">البنية التحتية</option><option value="مزرعة 1">مزرعة 1 (تربية)</option><option value="مزرعة 2">مزرعة 2 (تربية)</option>
+                <option value="مزرعة 3">مزرعة 3 (إنتاج)</option><option value="مزرعة 4">مزرعة 4 (إنتاج)</option><option value="مزرعة 5">مزرعة 5 (إنتاج)</option>
+                <option value="مزرعة 6">مزرعة 6 (إنتاج)</option><option value="مزرعة 7">مزرعة 7 (إنتاج)</option>
+              </select>
+            </div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">رقم العنبر / الوحدة</label><input id="fUnit" placeholder="عنبر 2" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">كود / رقم المعدة</label><input id="fAssetCode" list="assetCodeList" placeholder="مثال: TR-1000 أو EM52-03" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono font-bold" /><datalist id="assetCodeList"></datalist></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">القسم</label><select id="fSection" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50"></select></div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">الأولوية</label>
+              <select id="fPriority" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50">
+                <option value="P1">P1 — عاجل جداً</option><option value="P2">P2 — متوسط</option><option value="P3">P3 — مجدول</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">مهندس المزرعة</label><input id="fEng" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">الفني المسؤول</label><input id="fTech" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">Oracle WO</label><input id="fOracleWo" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono" /></div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">قطعة الغيار المصروفة / صيانة</label>
+              <select id="fPartMode" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50">
+                <option value="صيانة حالية">صيانة حالية</option>
+                <option value="قطعة غيار مصروفة">قطعة غيار مصروفة</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-tealbrand-700 mb-1">مسجّل البلاغ (تلقائي)</label>
+              <input id="fReporterReadonly" readonly class="w-full px-3 py-2 rounded-xl border border-tealbrand-200 bg-tealbrand-50 text-tealbrand-900 text-xs font-bold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">وصف العطل</label><input id="fDesc" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">ملاحظات</label><textarea id="fNotes" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold"></textarea></div>
+          </div>
+
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs sm:text-sm font-bold transition shadow-sm">إضافة البلاغ</button>
+        </form>
+      </div>
+
+      <!-- خانة الأعطال المتكررة الشهرية -->
+      <div class="bg-white rounded-2xl border border-rose-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-rose-100 bg-rose-50/50 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-black text-rose-900 text-sm flex items-center gap-2">
+              <i class="fa-solid fa-fire-flame-curved text-rose-600"></i>
+              الأعطال المتكررة الشهرية (تنبيه تلقائي عند التكرار ≥ 2)
+            </h2>
+            <p class="text-[11px] text-rose-700">تُجمع تلقائياً حسب كود/رقم المعدة في الشهر المختار.</p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <label class="text-xs font-bold text-slate-700">الشهر:</label>
+            <input id="repeatMonthInput" type="month" onchange="renderAll()" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-mono font-bold" />
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-right">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-3 font-bold">كود / رقم المعدة</th>
+                <th class="py-3 px-3 font-bold">المواقع المتأثرة</th>
+                <th class="py-3 px-3 font-bold">القسم</th>
+                <th class="py-3 px-3 font-bold">عدد مرات العطل</th>
+                <th class="py-3 px-3 font-bold">آخر وصف</th>
+                <th class="py-3 px-3 font-bold">الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="repeatFaultsBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-100"><h2 class="font-black text-navy-900 text-sm">سجل الأعطال</h2></div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-right">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-3 font-bold">التاريخ</th><th class="py-3 px-3 font-bold">الكود</th><th class="py-3 px-3 font-bold">المعدة</th><th class="py-3 px-3 font-bold">الموقع</th>
+                <th class="py-3 px-3 font-bold">القسم</th><th class="py-3 px-3 font-bold">الأولوية</th><th class="py-3 px-3 font-bold">المهندس / الفني</th>
+                <th class="py-3 px-3 font-bold">مسجّل البلاغ (الاسم والوظيفة)</th><th class="py-3 px-3 font-bold">WO</th><th class="py-3 px-3 font-bold">الوصف والملاحظات</th>
+                <th class="py-3 px-3 font-bold">قطعة الغيار / صيانة</th><th class="py-3 px-3 font-bold">الحالة</th><th class="py-3 px-3 font-bold no-print">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="faultsBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PM -->
+    <section id="tab-pm" class="tab-view tab-fade hidden space-y-6">
+      <div id="pmFormCard" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h2 class="font-black text-navy-900 mb-4 flex items-center gap-2"><i class="fa-solid fa-clipboard-check text-tealbrand-600"></i>سجل الفحص الوقائي / اليومي (PM)</h2>
+        <form onsubmit="addPmLog(event)" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label><input id="pDate" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">المزرعة</label><select id="pFarm" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50"><option>مزرعة 1</option><option>مزرعة 2</option><option>مزرعة 3</option><option>مزرعة 4</option><option>مزرعة 5</option><option>مزرعة 6</option><option>مزرعة 7</option></select></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">العنبر</label><input id="pHouse" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">مهندس المزرعة</label><input id="pEng" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">الفني</label><input id="pTech" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">طبيعة الفحص</label><input id="pNature" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">القسم</label><select id="pSection" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50"></select></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">المعدة</label><input id="pEquipment" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">ملاحظات</label><input id="pNotes" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" /></div>
+            <div><label class="block text-xs font-bold text-tealbrand-700 mb-1">مسجّل الفحص (تلقائي)</label><input id="pReporterReadonly" readonly class="w-full px-3 py-2 rounded-xl border border-tealbrand-200 bg-tealbrand-50 text-tealbrand-900 text-xs font-bold" /></div>
+          </div>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs sm:text-sm font-bold transition">حفظ سجل الفحص</button>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-100"><h2 class="font-black text-navy-900 text-sm">سجلات الفحص الوقائي المحفوظة</h2></div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-right">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr><th class="py-3 px-3 font-bold">التاريخ</th><th class="py-3 px-3 font-bold">المزرعة</th><th class="py-3 px-3 font-bold">العنبر</th><th class="py-3 px-3 font-bold">المهندس</th><th class="py-3 px-3 font-bold">الفني</th><th class="py-3 px-3 font-bold">مسجّل الفحص</th><th class="py-3 px-3 font-bold">الطبيعة</th><th class="py-3 px-3 font-bold">القسم</th><th class="py-3 px-3 font-bold">المعدة</th><th class="py-3 px-3 font-bold">ملاحظات</th><th class="py-3 px-3 font-bold no-print">حذف</th></tr>
+            </thead>
+            <tbody id="pmBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. تجهيز المزارع ونواقصها (التطهير والتركيبات والطلبات) -->
+    <section id="tab-prep" class="tab-view tab-fade hidden space-y-6">
+      <div id="prepFormCard" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h2 class="font-black text-navy-900 mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-spray-can-sparkles text-tealbrand-600"></i>
+          تجهيز المزارع وقت التطهير والنواقص والتركيبات ومواعيد الاستلام
+        </h2>
+        <form onsubmit="addPrepItem(event)" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">المزرعة</label>
+              <select id="prFarm" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50">
+                <option value="مزرعة 1">مزرعة 1 (تربية)</option><option value="مزرعة 2">مزرعة 2 (تربية)</option>
+                <option value="مزرعة 3">مزرعة 3 (إنتاج)</option><option value="مزرعة 4">مزرعة 4 (إنتاج)</option>
+                <option value="مزرعة 5">مزرعة 5 (إنتاج)</option><option value="مزرعة 6">مزرعة 6 (إنتاج)</option>
+                <option value="مزرعة 7">مزرعة 7 (إنتاج)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">موعد التطهير</label>
+              <input id="prSanDate" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">موعد الاستلام المتوقع</label>
+              <input id="prRecvDate" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">حالة التجهيز</label>
+              <select id="prStatus" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50">
+                <option value="مخطط">مخطط</option>
+                <option value="جاري التجهيز">جاري التجهيز</option>
+                <option value="بانتظار توريد نواقص">بانتظار توريد نواقص</option>
+                <option value="جاهز للاستلام">جاهز للاستلام</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">النواقص والطلبات (قطع غيار مطلوبة)</label>
+              <textarea id="prShortages" rows="2" placeholder="مثال: 6 سير EM52 + 2 ميكانيكال سيل كالبيدا..." required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">التركيبات والأعمال المطلوبة</label>
+              <textarea id="prInstalls" rows="2" placeholder="مثال: تركيب ستارة تبريد + صيانة هيتر RG3..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">القوة البشرية (عدد وأسماء الفنيين)</label>
+              <textarea id="prManpower" rows="2" placeholder="مثال: 2 كهرباء + 2 ميكانيكا + 1 لحام" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold"></textarea>
+            </div>
+          </div>
+
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs sm:text-sm font-bold transition shadow-sm">
+            إضافة خطة تجهيز
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-100"><h2 class="font-black text-navy-900 text-sm">سجل تجهيز المزارع والنواقص ومواعيد التطهير والاستلام</h2></div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-right">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-3 font-bold">المزرعة</th>
+                <th class="py-3 px-3 font-bold">موعد التطهير</th>
+                <th class="py-3 px-3 font-bold">موعد الاستلام</th>
+                <th class="py-3 px-3 font-bold">النواقص والطلبات</th>
+                <th class="py-3 px-3 font-bold">التركيبات المطلوبة</th>
+                <th class="py-3 px-3 font-bold">القوة البشرية</th>
+                <th class="py-3 px-3 font-bold">مسجّل الخطة</th>
+                <th class="py-3 px-3 font-bold">الحالة</th>
+                <th class="py-3 px-3 font-bold no-print">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="prepBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. المخازن -->
+    <section id="tab-inventory" class="tab-view tab-fade hidden space-y-6">
+      <div id="invAdminForms" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h2 class="font-black text-navy-900 mb-3 flex items-center gap-2"><i class="fa-solid fa-plus-circle text-tealbrand-600"></i>إضافة بند يدوي للمخزن</h2>
+          <form onsubmit="addManualItem(event)" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">كود الصنف</label><input id="mCode" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono" /></div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">اسم البند</label><input id="mName" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" /></div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">الوحدة</label><input id="mUnit" value="قطعة" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">الرصيد</label><input id="mQty" type="number" min="0" value="0" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold" /></div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">حد الطلب</label><input id="mMin" type="number" min="0" value="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold" /></div>
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition">حفظ في المخزن</button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h2 class="font-black text-navy-900 mb-1 flex items-center gap-2"><i class="fa-solid fa-paste text-tealbrand-600"></i>لصق جماعي من إكسل أو أوراكل</h2>
+          <textarea id="pasteInput" rows="4" placeholder="SP-201	ميكانيكال سيل	قطعة	12" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono"></textarea>
+          <div class="mt-2.5 flex flex-wrap gap-2">
+            <button type="button" onclick="previewPaste()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">معاينة</button>
+            <button type="button" onclick="applyPaste()" class="px-4 py-2 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs font-bold">اعتماد ودمج</button>
+          </div>
+          <div id="pastePreview" class="mt-2.5 flex flex-wrap gap-1.5 text-xs text-slate-600"></div>
+        </div>
+      </div>
+
+      <div id="invIssueCard" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h2 class="font-black text-navy-900 mb-3 flex items-center gap-2"><i class="fa-solid fa-dolly text-tealbrand-600"></i>صرف قطعة غيار لمزرعة</h2>
+        <form onsubmit="issuePart(event)" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label><input id="iDate" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">الصنف</label><select id="iPart" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50"></select></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">المزرعة</label><select id="iFarm" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50"><option>مزرعة 1</option><option>مزرعة 2</option><option>مزرعة 3</option><option>مزرعة 4</option><option>مزرعة 5</option><option>مزرعة 6</option><option>مزرعة 7</option></select></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">العنبر</label><input id="iHouse" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">العدد</label><input id="iQty" type="number" min="1" value="1" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">ربط ببلاغ</label><select id="iFaultLink" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50"></select></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">المهندس</label><input id="iEng" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">السبب</label><input id="iReason" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" /></div>
+            <label class="flex items-center gap-2 text-xs font-bold text-slate-700 pt-4 cursor-pointer"><input id="iCloseFault" type="checkbox" class="rounded border-slate-300" /><span>إغلاق البلاغ المرتبط تلقائياً</span></label>
+          </div>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs sm:text-sm font-bold transition">تأكيد الصرف والخصم</button>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-100"><h2 class="font-black text-navy-900 text-sm">أرصدة المخزن الرئيسي</h2></div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-right">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr><th class="py-3 px-4 font-bold">الكود</th><th class="py-3 px-4 font-bold">الصنف</th><th class="py-3 px-4 font-bold">الوحدة</th><th class="py-3 px-4 font-bold">الرصيد</th><th class="py-3 px-4 font-bold">حد الطلب</th><th class="py-3 px-4 font-bold">الحالة</th></tr>
+            </thead>
+            <tbody id="invBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. إدارة المستخدمين والصلاحيات -->
+    <section id="tab-users" class="tab-view tab-fade hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="font-black text-navy-900 flex items-center gap-2"><i class="fa-solid fa-users-gear text-tealbrand-600"></i>تعديل الصلاحيات وإدارة الأشخاص</h2>
+            <p class="text-xs text-slate-500 mt-0.5">إضافة/مسح مستخدمين، قفل أو فتح صلاحيات الحساب، وعرض جميع من يدخلون النظام.</p>
+          </div>
+          <span id="usersAdminBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-tealbrand-50 text-tealbrand-800 border border-tealbrand-200"></span>
+        </div>
+
+        <form id="adminAddUserForm" onsubmit="adminAddUser(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">الاسم</label><input id="auName" required placeholder="مثال: م. محمد" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">البريد الإلكتروني</label><input id="auEmail" type="email" required placeholder="user@cpc.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono font-bold bg-white" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور</label><input id="auPass" type="text" required value="1234" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono font-bold bg-white" /></div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">الدور / الصلاحية</label>
+            <select id="auRole" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white">
+              <option value="مدير صيانة">مدير صيانة</option>
+              <option value="مدير تشغيل">مدير تشغيل</option>
+              <option value="مدير المنطقة">مدير المنطقة</option>
+              <option value="رئيس قطاع">رئيس قطاع</option>
+              <option value="مدير قطاع">مدير قطاع</option>
+              <option value="نائب مدير قطاع">نائب مدير قطاع</option>
+              <option value="مشرف صيانة">مشرف صيانة</option>
+              <option value="رئيس قسم الإنتاج">رئيس قسم الإنتاج</option>
+              <option value="رئيس قسم التربية">رئيس قسم التربية</option>
+              <option value="مدير مزرعة">مدير مزرعة</option>
+              <option value="ضيف">ضيف</option>
+            </select>
+          </div>
+          <div class="flex items-end">
+            <button type="submit" class="w-full py-2 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs font-black transition">إضافة شخص</button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-right">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-3 font-bold">الاسم / المستخدم</th>
+                <th class="py-3 px-3 font-bold">الإيميل</th>
+                <th class="py-3 px-3 font-bold">الدور / الصلاحية</th>
+                <th class="py-3 px-3 font-bold">المزرعة</th>
+                <th class="py-3 px-3 font-bold">الحالة</th>
+                <th class="py-3 px-3 font-bold no-print">إجراءات (قفل / مسح)</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. مزامنة Google Sheets -->
+    <section id="tab-sync" class="tab-view tab-fade hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="font-black text-navy-900 flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up text-tealbrand-600"></i>الربط المركزي مع Google Sheets</h2>
+            <p class="text-xs text-slate-500 mt-0.5">تم تثبيت رابط Web App تلقائياً مع طابور انتظار عند انقطاع النت وسحب تلقائي دوري.</p>
+          </div>
+          <span id="syncQueueBadge" class="px-3 py-1 rounded-full text-xs font-black bg-slate-100 text-slate-700 border border-slate-200">معلّق في الطابور: 0</span>
+        </div>
+
+        <form onsubmit="saveSyncConfig(event)" class="space-y-3">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            <div class="lg:col-span-2"><label class="block text-xs font-bold text-slate-600 mb-1">رابط Google Apps Script Web App</label><input id="syncUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">مفتاح تحقق اختياري</label><input id="syncTokenInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono" /></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer"><input id="syncAutoToggle" type="checkbox" checked class="rounded border-slate-300" /><span>إرسال تلقائي عند الإضافة</span></label>
+            <div class="flex flex-wrap gap-2">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">حفظ الإعدادات</button>
+              <button type="button" onclick="flushSyncQueue()" class="px-4 py-2 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs font-bold">إرسال المعلّق الآن</button>
+            </div>
+          </div>
+        </form>
+        <div id="syncStatusBox" class="text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3"></div>
+
+        <div class="border-t border-slate-100 pt-4 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-black text-navy-900 text-sm">مزامنة كاملة (البيانات + الحسابات + خطط التجهيز) مع Google Sheets</h3>
+            <div class="flex flex-wrap gap-2">
+              <button id="pushAllSheetBtn" type="button" onclick="pushFullBundleToSheet()" class="hidden px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">رفع الكل للشيت</button>
+              <button type="button" onclick="pullFullBundleFromSheet()" class="px-3.5 py-2 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs font-bold">سحب التحديثات للفون/اللاب</button>
+              <button type="button" onclick="copyAppsScriptCode()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">نسخ كود Apps Script</button>
+            </div>
+          </div>
+          <textarea id="appsScriptTemplate" rows="6" readonly class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-mono leading-relaxed">function doPost(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+  const shBundle = ss.getSheetByName('Bundle') || ss.insertSheet('Bundle');
+  const raw = shBundle.getRange('A1').getValue();
+  const bundle = raw ? JSON.parse(raw) : { state: {}, users: [], updatedAt: '' };
+  bundle.state = bundle.state || {};
+  bundle.state.faults = Array.isArray(bundle.state.faults) ? bundle.state.faults : [];
+  bundle.state.pmLogs = Array.isArray(bundle.state.pmLogs) ? bundle.state.pmLogs : [];
+  bundle.state.prepPlans = Array.isArray(bundle.state.prepPlans) ? bundle.state.prepPlans : [];
+  bundle.state.replaced = Array.isArray(bundle.state.replaced) ? bundle.state.replaced : [];
+  bundle.state.inventory = Array.isArray(bundle.state.inventory) ? bundle.state.inventory : [];
+  if (data.action === 'save_bundle') {
+    if (data.actorRole !== 'مدير صيانة') return jsonOut({ ok: false, error: 'FORBIDDEN_PUSH_ALL' });
+    shBundle.getRange('A1').setValue(JSON.stringify({
+      state: data.state || bundle.state,
+      users: data.users || bundle.users || [],
+      updatedAt: new Date().toISOString()
+    }));
+    return jsonOut({ ok: true, mode: 'bundle' });
+  }
+  const listKeyMap = { Faults: 'faults', PM_Logs: 'pmLogs', Prep_Plans: 'prepPlans', Replaced_Parts: 'replaced' };
+  if (data.action === 'delete_record' && data.sheet && data.recordId) {
+    const key = listKeyMap[data.sheet];
+    if (key) {
+      bundle.state[key] = bundle.state[key].filter(item => String(item.id) !== String(data.recordId));
+      bundle.updatedAt = new Date().toISOString();
+      shBundle.getRange('A1').setValue(JSON.stringify(bundle));
+    }
+    return jsonOut({ ok: true, mode: 'delete', sheet: data.sheet });
+  }
+  if (data.sheet && data.record) {
+    const sh = ss.getSheetByName(String(data.sheet)) || ss.insertSheet(String(data.sheet));
+    const r = data.record;
+    sh.appendRow([new Date().toISOString(), data.actor || '', r.id || '', r.date || r.sanDate || '', r.farm || '', r.unit || r.house || '', r.assetCode || r.code || '', r.section || '', r.priority || '', r.desc || r.nature || r.shortages || r.name || '', r.status || '', JSON.stringify(r)]);
+    const key = listKeyMap[data.sheet];
+    if (key && r.id) {
+      const idx = bundle.state[key].findIndex(item => String(item.id) === String(r.id));
+      if (idx >= 0) bundle.state[key][idx] = r;
+      else bundle.state[key].unshift(r);
+      bundle.updatedAt = new Date().toISOString();
+      shBundle.getRange('A1').setValue(JSON.stringify(bundle));
+    }
+    return jsonOut({ ok: true, mode: 'upsert', sheet: data.sheet });
+  }
+  return jsonOut({ ok: true, mode: 'noop' });
+}
+function doGet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = ss.getSheetByName('Bundle');
+  const raw = sh ? sh.getRange('A1').getValue() : '';
+  const parsed = raw ? JSON.parse(raw) : {};
+  return jsonOut({
+    state: parsed.state || {},
+    users: parsed.users || [],
+    customUsers: parsed.users || [],
+    updatedAt: parsed.updatedAt || ''
+  });
+}
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}</textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- فوتر هيكلة الكود (Code Schema Structure) -->
+    <footer id="systemSchemaFooter" class="bg-navy-900 text-slate-300 rounded-2xl p-5 text-[11px] space-y-2 border border-slate-700 no-print">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-2">
+        <span class="font-black text-tealbrand-300"><i class="fa-solid fa-sitemap ml-1"></i>هيكل النظام البرمجي (System Code Schema & Security Notes)</span>
+        <span class="font-mono text-slate-400">CPC Poultry v9.2 RBAC Sync • Single-File HTML</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono leading-relaxed">
+        <div>
+          <strong class="text-white block mb-1">1. طبقة البيانات (Storage):</strong>
+          • state: { selectedFarm, customSections[], faults[], pmLogs[], prepPlans[], inventory[], replaced[], syncQueue[] }<br>
+          • users: [{ username, name, email, pass, title, role, farm, locked }]
+        </div>
+        <div>
+          <strong class="text-white block mb-1">2. مصفوفة الصلاحيات (RBAC):</strong>
+          • مدير صيانة: كل الصلاحيات + رفع الكل + تأكيد الإغلاق<br>
+          • مدير/نائب قطاع: عرض فقط • مشرف: أعطال/PM/طلب إغلاق<br>
+          • إنتاج (3-7) / تربية (1-2): أعطال ونواقص نطاقه فقط
+        </div>
+        <div>
+          <strong class="text-white block mb-1">3. الأمان وتأمين السيرفر:</strong>
+          • تعقيم كامل للمخرجات بدالة esc() لمنع XSS.<br>
+          • مزامنة شبه تلقائية عبر Bundle + سحب دوري كل 25 ثانية.
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- شريط تنقل سفلي للموبايل -->
+  <nav class="mobile-bottom-nav md:hidden fixed bottom-0 inset-x-0 z-40 bg-navy-900/95 backdrop-blur border-t border-white/15 px-1 py-1.5 flex items-center justify-around text-[9px] font-bold text-slate-300 shadow-2xl no-print overflow-x-auto">
+    <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="bottom-nav-btn flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-xl bg-tealbrand-700 text-white"><i class="fa-solid fa-gauge-high text-xs"></i><span>الرئيسية</span></button>
+    <button type="button" data-tab="farms" onclick="switchTab('farms')" class="bottom-nav-btn flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-xl"><i class="fa-solid fa-warehouse text-xs"></i><span>المزارع</span></button>
+    <button type="button" data-tab="faults" onclick="switchTab('faults')" class="bottom-nav-btn flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-xl"><i class="fa-solid fa-triangle-exclamation text-xs"></i><span>الأعطال</span></button>
+    <button type="button" data-tab="pm" onclick="switchTab('pm')" class="bottom-nav-btn flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-xl"><i class="fa-solid fa-clipboard-check text-xs"></i><span>PM</span></button>
+    <button type="button" data-tab="prep" onclick="switchTab('prep')" class="bottom-nav-btn flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-xl"><i class="fa-solid fa-spray-can-sparkles text-xs"></i><span>تجهيز</span></button>
+    <button type="button" data-tab="inventory" onclick="switchTab('inventory')" class="bottom-nav-btn flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-xl"><i class="fa-solid fa-boxes-stacked text-xs"></i><span>المخزن</span></button>
+    <button id="bottomNavUsers" type="button" data-tab="users" onclick="switchTab('users')" class="bottom-nav-btn hidden flex-col items-center gap-0.5 px-1.5 py-1 rounded-xl"><i class="fa-solid fa-users-gear text-xs"></i><span>الصلاحيات</span></button>
+    <button type="button" data-tab="sync" onclick="switchTab('sync')" class="bottom-nav-btn flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-xl"><i class="fa-solid fa-cloud-arrow-up text-xs"></i><span>مزامنة</span></button>
+  </nav>
+
+  <script>
+    const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbwoZ5reB9aRYSkuQRBgFhUJvrL-QkyrH1YnkngL38Qb_nsmQinBcAqyF_E0hGslsv75/exec';
+    const STORAGE_KEY = 'cpc_poultry_v9_2_state';
+    const USERS_KEY = 'cpc_poultry_users_v4';
+    const AUTH_KEY = 'cpc_poultry_auth_user_v4';
+    const SYNC_KEY = 'cpc_poultry_sync_v1';
+    const EMBEDDED_USERS = [];
+    const todayISO = () => new Date().toISOString().split('T')[0];
+    const currentMonthISO = () => todayISO().slice(0, 7);
+
+    function esc(val) {
+      return String(val ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    const SECTOR_ROLES = [
+      'رئيس قطاع', 'مدير قطاع', 'نائب مدير قطاع', 'مدير تشغيل',
+      'مدير المنطقة', 'مدير مزارع', 'مدير صيانة', 'مشرف صيانة',
+      'رئيس قسم الإنتاج', 'رئيس قسم التربية', 'ضيف'
+    ];
+
+    const REARING_FARMS = ['مزرعة 1', 'مزرعة 2'];
+    const PRODUCTION_FARMS = ['مزرعة 3', 'مزرعة 4', 'مزرعة 5', 'مزرعة 6', 'مزرعة 7'];
+    const VIEW_ONLY_ROLES = ['مدير قطاع', 'نائب مدير قطاع', 'ضيف'];
+
+    const DEFAULT_USERS = [
+      { username: 'admin', name: 'admin', email: 'admin@cpc-poultry.com', pass: 'cpc123', title: 'مدير صيانة', label: 'admin — مدير صيانة', role: 'admin', farm: null, locked: false },
+      { username: 'ضيف', name: 'ضيف', email: '', pass: '', title: 'ضيف', label: 'ضيف — عرض فقط', role: 'guest', farm: null, locked: false },
+      ...Array.from({ length: 7 }, (_, i) => ({
+        username: `farm${i + 1}`, name: `farm${i + 1}`, email: `farm${i + 1}@cpc-poultry.com`, pass: '1234',
+        title: i < 2 ? 'رئيس قسم التربية' : 'رئيس قسم الإنتاج',
+        label: `farm${i + 1} — ${i < 2 ? 'رئيس قسم التربية' : 'رئيس قسم الإنتاج'} (مزرعة ${i + 1})`,
+        role: 'engineer', farm: `مزرعة ${i + 1}`, locked: false
+      }))
+    ];
+
+    function isMaintManager(u) { return Boolean(u && !u.locked && u.title === 'مدير صيانة'); }
+    function isSectorViewer(u) { return Boolean(u && !u.locked && VIEW_ONLY_ROLES.includes(u.title)); }
+    function isOpsLead(u) { return Boolean(u && !u.locked && ['مدير المنطقة', 'مدير تشغيل'].includes(u.title)); }
+    function isSupervisor(u) { return Boolean(u && !u.locked && u.title === 'مشرف صيانة'); }
+    function isProdLead(u) { return Boolean(u && !u.locked && u.title === 'رئيس قسم الإنتاج'); }
+    function isRearLead(u) { return Boolean(u && !u.locked && u.title === 'رئيس قسم التربية'); }
+
+    function canAddFault(u, farmName) {
+      if (!u || u.locked || isSectorViewer(u)) return false;
+      if (isMaintManager(u) || isOpsLead(u) || isSupervisor(u)) return true;
+      if (isProdLead(u)) return PRODUCTION_FARMS.includes(farmName);
+      if (isRearLead(u)) return REARING_FARMS.includes(farmName);
+      return u.farm === farmName;
+    }
+    function canAddPM(u) { return Boolean(u && !u.locked && (isMaintManager(u) || isSupervisor(u))); }
+    function canManagePrep(u, farmName) {
+      if (!u || u.locked) return false;
+      if (isMaintManager(u)) return true;
+      if (isProdLead(u)) return PRODUCTION_FARMS.includes(farmName);
+      if (isRearLead(u)) return REARING_FARMS.includes(farmName);
+      return false;
+    }
+    function canRequestOrCloseFault(u, farmName) {
+      if (!u || u.locked) return false;
+      if (isMaintManager(u) || isSupervisor(u)) return true;
+      if (isProdLead(u)) return PRODUCTION_FARMS.includes(farmName);
+      if (isRearLead(u)) return REARING_FARMS.includes(farmName);
+      return false;
+    }
+    function canDeleteFault(u, farmName) {
+      if (!u || u.locked) return false;
+      if (isMaintManager(u)) return true;
+      if (isProdLead(u)) return PRODUCTION_FARMS.includes(farmName);
+      if (isRearLead(u)) return REARING_FARMS.includes(farmName);
+      return false;
+    }
+    function canResetAllFaults(u) { return isMaintManager(u); }
+    function canPushFullBundle(u) { return isMaintManager(u); }
+    function canManageUsers(u) { return isMaintManager(u); }
+    function canManageInventory(u) { return isMaintManager(u); }
+    function canViewFarmFault(u, farmName) {
+      if (!u) return false;
+      if (isRearLead(u) && PRODUCTION_FARMS.includes(farmName)) return false;
+      if (isProdLead(u) && REARING_FARMS.includes(farmName)) return false;
+      return true;
+    }
+
+    function loadUsers() {
+      try {
+        const custom = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+        const map = new Map();
+        DEFAULT_USERS.forEach(u => map.set(String(u.username).toLowerCase(), u));
+        (Array.isArray(EMBEDDED_USERS) ? EMBEDDED_USERS : []).forEach(u => {
+          if (u && u.username) map.set(String(u.username).toLowerCase(), u);
+        });
+        (Array.isArray(custom) ? custom : []).forEach(u => {
+          if (u && u.username) map.set(String(u.username).toLowerCase(), u);
+        });
+        return [...map.values()];
+      } catch { return [...DEFAULT_USERS]; }
+    }
+    let users = loadUsers();
+
+    const FARMS = [
+      { name: 'مزرعة 1', houses: 6, type: 'تربية', nests: false, sideFans: true,  maleFeed: 'Big Dutchman', transformer: 'محول 500 KVA' },
+      { name: 'مزرعة 2', houses: 6, type: 'تربية', nests: false, sideFans: true,  maleFeed: 'Big Dutchman', transformer: 'محول 500 KVA' },
+      { name: 'مزرعة 3', houses: 6, type: 'إنتاج', nests: true,  sideFans: true,  maleFeed: 'Matrix',       transformer: 'محول 1 ميجا (1000 KVA)' },
+      { name: 'مزرعة 4', houses: 6, type: 'إنتاج', nests: true,  sideFans: true,  maleFeed: 'Big Dutchman', transformer: 'محول 400 KVA' },
+      { name: 'مزرعة 5', houses: 6, type: 'إنتاج', nests: true,  sideFans: true,  maleFeed: 'Big Dutchman', transformer: 'محول 1 ميجا (1000 KVA)' },
+      { name: 'مزرعة 6', houses: 6, type: 'إنتاج', nests: true,  sideFans: true,  maleFeed: 'Big Dutchman', transformer: 'محول 350 KVA' },
+      { name: 'مزرعة 7', houses: 3, type: 'إنتاج', nests: true,  sideFans: false, maleFeed: 'Big Dutchman', transformer: 'محول 350 KVA' },
+    ];
+
+    const DEFAULT_SECTIONS = [
+      'محولات / كهرباء', 'البئر المركزي 50 حصان', 'Fancom F37', 'تبريد (كالبيدا/غاطس 1.5)',
+      'مراوح EM36 / EM52', 'هياتر Percoli B140 (RG3/RG5)', 'علف إناث Big Dutchman',
+      'علف ذكور (Matrix / BD)', 'نبل Corti / إنارة LED', 'تكييف غرفة الأدوية',
+      'تكييف تبخير البيض', 'تكييف ثلاجة البيض', 'سباكة'
+    ];
+
+    const INFRA = [
+      { unit: 'محول 1 ميجا (1000 KVA)', spec: 'جهد متوسط/منخفض', feed: 'مزرعة 3 و5 + الإدارة + البير + المخازن' },
+      { unit: 'محول 500 KVA', spec: 'نصف ميجا', feed: 'مزرعة 1 و2 (تربية)' },
+      { unit: 'محول 400 KVA', spec: 'جهد متوسط/منخفض', feed: 'مزرعة 4 (إنتاج)' },
+      { unit: 'محول 350 KVA', spec: 'جهد متوسط/منخفض', feed: 'مزرعة 6 و7' },
+      { unit: 'البئر المركزي', spec: 'طلمبة غاطسة 50 حصان', feed: 'المنطقة بالكامل (7 مزارع)' },
+    ];
+
+    const defaultState = () => ({
+      selectedFarm: 'مزرعة 1', customSections: [...DEFAULT_SECTIONS], syncQueue: [], lastSyncAt: null,
+      faults: [
+        { id: 'FLT-101', date: todayISO(), farm: 'مزرعة 3', unit: 'عنبر 2', assetCode: 'FC-F37-02', section: 'Fancom F37', priority: 'P1', engineer: 'م. أحمد علي', tech: 'فني كهرباء', oracleWo: 'WO-88410', partMode: 'صيانة حالية', desc: 'تنبيه حساس حرارة أمامي', notes: 'تم فحص الكابل', status: 'مفتوح', reportedBy: 'admin — مدير صيانة' }
+      ],
+      pmLogs: [],
+      prepPlans: [],
+      inventory: [
+        { code: 'SP-01', name: 'سير مروحة EM52', unit: 'قطعة', qty: 14, min: 4 },
+        { code: 'SP-02', name: 'ميكانيكال سيل كالبيدا 1.5 حصان', unit: 'قطعة', qty: 6, min: 2 },
+        { code: 'SP-03', name: 'لمبة LED 7 وات', unit: 'قطعة', qty: 40, min: 10 },
+      ],
+      replaced: []
+    });
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cpc_poultry_v8_state');
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch { return defaultState(); }
+    }
+
+    let state = loadState();
+    let currentUser = null;
+    let resetConfirmArmed = false;
+    let parsedRows = [];
+
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+    function saveUsersArray(arr) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(arr));
+      users = loadUsers();
+    }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function toggleRegFarm() {
+      const roleTitle = document.getElementById('regRole').value;
+      const isGuest = roleTitle === 'ضيف';
+      document.getElementById('regFarmWrap').classList.toggle('hidden', SECTOR_ROLES.includes(roleTitle));
+      document.getElementById('regPassWrap').classList.toggle('hidden', isGuest);
+      document.getElementById('regEmailWrap').classList.toggle('hidden', isGuest);
+      document.getElementById('regPass').required = !isGuest;
+      document.getElementById('regEmail').required = !isGuest;
+      if (isGuest) { document.getElementById('regPass').value = ''; document.getElementById('regEmail').value = ''; }
+    }
+
+    function switchAuthMode(mode) {
+      const isReg = mode === 'register';
+      document.getElementById('loginForm').classList.toggle('hidden', isReg);
+      document.getElementById('registerForm').classList.toggle('hidden', !isReg);
+      document.getElementById('authTabLogin').className = !isReg ? 'py-2 rounded-lg text-xs font-black bg-white text-navy-900 shadow-sm transition' : 'py-2 rounded-lg text-xs font-bold text-slate-600 transition';
+      document.getElementById('authTabRegister').className = isReg ? 'py-2 rounded-lg text-xs font-black bg-white text-navy-900 shadow-sm transition' : 'py-2 rounded-lg text-xs font-bold text-slate-600 transition';
+      if (isReg) toggleRegFarm();
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const rawName = document.getElementById('regName').value.trim().replace(/\s+/g, ' ');
+      const title = document.getElementById('regRole').value;
+      const isGuest = title === 'ضيف';
+      const email = isGuest ? '' : document.getElementById('regEmail').value.trim().toLowerCase();
+      const pass = isGuest ? '' : document.getElementById('regPass').value;
+      const isSector = SECTOR_ROLES.includes(title);
+      const farmVal = isSector ? null : document.getElementById('regFarm').value;
+      const err = document.getElementById('regError');
+      if (!rawName) { err.textContent = 'اكتب الاسم.'; err.classList.remove('hidden'); return; }
+      if (!isGuest && !email) { err.textContent = 'أدخل البريد الإلكتروني.'; err.classList.remove('hidden'); return; }
+
+      const keyName = rawName.toLowerCase();
+      const newUser = {
+        username: keyName, name: rawName, email, pass, title,
+        label: isSector ? `${rawName} — ${title}` : `${rawName} — ${title} (${farmVal})`,
+        role: isMaintManager({ title, locked: false }) ? 'admin' : (isGuest ? 'guest' : 'engineer'),
+        farm: farmVal, locked: false
+      };
+      const existing = JSON.parse(localStorage.getItem(USERS_KEY) || '[]').filter(u => u.username !== keyName);
+      existing.push(newUser);
+      saveUsersArray(existing);
+
+      err.classList.add('hidden');
+      currentUser = newUser;
+      sessionStorage.setItem(AUTH_KEY, newUser.username);
+      e.target.reset();
+      applyAuthState();
+      showToast('تم إنشاء الحساب: ' + newUser.label);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('loginUser').value.trim().replace(/\s+/g, ' ').toLowerCase();
+      const p = document.getElementById('loginPass').value;
+      const err = document.getElementById('loginError');
+      const found = users.find(x =>
+        (x.username === u || (x.name && x.name.toLowerCase() === u) || (x.email && x.email.toLowerCase() === u)) &&
+        ((x.title === 'ضيف' && !x.pass) || x.pass === p)
+      );
+      if (!found) { err.textContent = 'البيانات غير صحيحة.'; err.classList.remove('hidden'); return; }
+      if (found.locked) { err.textContent = 'هذا الحساب مقفول من الإدارة.'; err.classList.remove('hidden'); return; }
+      err.classList.add('hidden');
+      currentUser = found;
+      sessionStorage.setItem(AUTH_KEY, found.username);
+      applyAuthState();
+      pullFullBundleFromSheet(true);
+      showToast('مرحباً ' + found.label);
+    }
+
+    function logout() { currentUser = null; sessionStorage.removeItem(AUTH_KEY); switchAuthMode('login'); applyAuthState(); }
+
+    function openChangePassModal() {
+      const m = document.getElementById('changePassModal');
+      document.getElementById('cpEmail').value = currentUser?.email || '';
+      document.getElementById('cpMsg').classList.add('hidden');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeChangePassModal() {
+      const m = document.getElementById('changePassModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function handleChangePasswordByEmail(e) {
+      e.preventDefault();
+      const email = document.getElementById('cpEmail').value.trim().toLowerCase();
+      const p1 = document.getElementById('cpNewPass').value;
+      const p2 = document.getElementById('cpConfirmPass').value;
+      const msg = document.getElementById('cpMsg');
+      if (p1 !== p2) { msg.textContent = 'كلمتا المرور غير متطابقتين.'; msg.className = 'text-xs font-bold text-rose-600'; return; }
+      const target = users.find(u => (u.email || '').toLowerCase() === email);
+      if (!target) { msg.textContent = 'لا يوجد حساب مسجّل بهذا البريد الإلكتروني.'; msg.className = 'text-xs font-bold text-rose-600'; return; }
+      target.pass = p1;
+      const custom = JSON.parse(localStorage.getItem(USERS_KEY) || '[]').filter(u => u.username !== target.username);
+      custom.push(target);
+      saveUsersArray(custom);
+      if (currentUser && currentUser.username === target.username) currentUser = target;
+      msg.textContent = 'تم تغيير كلمة المرور بنجاح وحفظها في النظام.'; msg.className = 'text-xs font-bold text-emerald-700';
+      setTimeout(closeChangePassModal, 1200);
+    }
+
+    function adminAddUser(e) {
+      e.preventDefault();
+      if (!canManageUsers(currentUser)) return showToast('غير مسموح — لمدير الصيانة فقط');
+      const name = document.getElementById('auName').value.trim();
+      const email = document.getElementById('auEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('auPass').value;
+      const title = document.getElementById('auRole').value;
+      const username = name.toLowerCase();
+      const newUser = {
+        username, name, email, pass, title,
+        label: `${name} — ${title}`,
+        role: isMaintManager({ title, locked: false }) ? 'admin' : (title === 'ضيف' ? 'guest' : 'engineer'),
+        farm: SECTOR_ROLES.includes(title) ? null : 'مزرعة 1', locked: false
+      };
+      const existing = JSON.parse(localStorage.getItem(USERS_KEY) || '[]').filter(u => u.username !== username);
+      existing.push(newUser);
+      saveUsersArray(existing);
+      e.target.reset();
+      renderUsersTable();
+      showToast('تمت إضافة المستخدم بنجاح');
+    }
+
+    function toggleLockUser(username) {
+      if (!canManageUsers(currentUser)) return showToast('غير مسموح');
+      if (username === 'admin') return showToast('لا يمكن قفل حساب المدير الرئيسي');
+      const u = users.find(x => x.username === username);
+      if (!u) return;
+      u.locked = !u.locked;
+      const existing = JSON.parse(localStorage.getItem(USERS_KEY) || '[]').filter(x => x.username !== username);
+      existing.push(u);
+      saveUsersArray(existing);
+      renderUsersTable();
+      showToast(u.locked ? 'تم قفل صلاحية الحساب' : 'تم تفعيل الحساب');
+    }
+
+    function deleteUserAccount(username) {
+      if (!canManageUsers(currentUser)) return showToast('غير مسموح');
+      if (username === 'admin') return showToast('لا يمكن مسح حساب المدير الرئيسي');
+      const existing = JSON.parse(localStorage.getItem(USERS_KEY) || '[]').filter(x => x.username !== username);
+      saveUsersArray(existing);
+      renderUsersTable();
+      showToast('تم مسح الحساب');
+    }
+
+    function exportUsersJSON() {
+      const custom = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(custom, null, 2)], { type: 'application/json' }));
+      a.download = `CPC-Users-${todayISO()}.json`; a.click();
+    }
+
+    function importUsersJSON(e) {
+      const file = e.target.files?.[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const imported = JSON.parse(r.result);
+          if (!Array.isArray(imported)) return showToast('ملف غير صالح');
+          const map = new Map();
+          [...(JSON.parse(localStorage.getItem(USERS_KEY) || '[]')), ...imported].forEach(u => { if (u?.username) map.set(String(u.username).toLowerCase(), u); });
+          saveUsersArray([...map.values()]);
+          showToast('تم استيراد الحسابات');
+        } catch { showToast('تعذر القراءة'); }
+      };
+      r.readAsText(file); e.target.value = '';
+    }
+
+    function applyAuthState() {
+      const gate = document.getElementById('loginGate');
+      const label = document.getElementById('activeUserLabel');
+      const emailBadge = document.getElementById('activeUserEmailBadge');
+      const resetBtn = document.getElementById('resetFaultsBtn');
+      if (!currentUser) { gate.classList.remove('hidden'); label.textContent = '-'; emailBadge.textContent = ''; return; }
+      gate.classList.add('hidden');
+      label.textContent = currentUser.label;
+      emailBadge.textContent = currentUser.email ? `(${currentUser.email})` : '';
+
+      const fFarmEl = document.getElementById('fFarm');
+      const prFarmEl = document.getElementById('prFarm');
+      if (isProdLead(currentUser)) {
+        if (fFarmEl) fFarmEl.innerHTML = PRODUCTION_FARMS.map(f => `<option value="${f}">${f} (إنتاج)</option>`).join('');
+        if (prFarmEl) prFarmEl.innerHTML = PRODUCTION_FARMS.map(f => `<option value="${f}">${f} (إنتاج)</option>`).join('');
+      } else if (isRearLead(currentUser)) {
+        if (fFarmEl) fFarmEl.innerHTML = REARING_FARMS.map(f => `<option value="${f}">${f} (تربية)</option>`).join('');
+        if (prFarmEl) prFarmEl.innerHTML = REARING_FARMS.map(f => `<option value="${f}">${f} (تربية)</option>`).join('');
+      } else if (currentUser.farm) {
+        state.selectedFarm = currentUser.farm;
+        ['fFarm', 'pFarm', 'iFarm', 'prFarm'].forEach(id => { const el = document.getElementById(id); if (el) el.value = currentUser.farm; });
+      }
+
+      if (resetBtn) resetBtn.classList.toggle('hidden', !canResetAllFaults(currentUser));
+      const pushAllBtn = document.getElementById('pushAllSheetBtn');
+      if (pushAllBtn) pushAllBtn.classList.toggle('hidden', !canPushFullBundle(currentUser));
+
+      const canSeeUsers = canManageUsers(currentUser);
+      const navUsers = document.getElementById('navTabUsers');
+      const mobUsers = document.getElementById('bottomNavUsers');
+      const usersSec = document.getElementById('tab-users');
+      if (navUsers) navUsers.classList.toggle('hidden', !canSeeUsers);
+      if (mobUsers) mobUsers.classList.toggle('hidden', !canSeeUsers);
+      if (!canSeeUsers && usersSec && !usersSec.classList.contains('hidden')) {
+        switchTab('dashboard');
+        return;
+      }
+
+      document.getElementById('faultFormCard')?.classList.toggle('hidden', isSectorViewer(currentUser));
+      document.getElementById('customSectionsCard')?.classList.toggle('hidden', !isMaintManager(currentUser));
+      document.getElementById('pmFormCard')?.classList.toggle('hidden', !canAddPM(currentUser));
+      document.getElementById('prepFormCard')?.classList.toggle('hidden', !(isMaintManager(currentUser) || isProdLead(currentUser) || isRearLead(currentUser)));
+      document.getElementById('invAdminForms')?.classList.toggle('hidden', !canManageInventory(currentUser));
+      document.getElementById('invIssueCard')?.classList.toggle('hidden', !canManageInventory(currentUser));
+
+      const fRep = document.getElementById('fReporterReadonly');
+      const pRep = document.getElementById('pReporterReadonly');
+      if (fRep) fRep.value = currentUser.label;
+      if (pRep) pRep.value = currentUser.label;
+      renderAll();
+    }
+
+    function initDefaultDates() {
+      ['fDate', 'pDate', 'iDate', 'prSanDate', 'prRecvDate'].forEach(id => { const el = document.getElementById(id); if (el && !el.value) el.value = todayISO(); });
+      const mEl = document.getElementById('repeatMonthInput');
+      if (mEl && !mEl.value) mEl.value = currentMonthISO();
+    }
+
+    function switchTab(name) {
+      const canSeeUsers = canManageUsers(currentUser);
+      if (name === 'users' && !canSeeUsers) { name = 'dashboard'; }
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isUsersBtn = btn.id === 'navTabUsers' || btn.dataset.tab === 'users';
+        const active = btn.dataset.tab === name;
+        btn.className = (active ? 'nav-tab px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-tealbrand-700 text-white transition' : 'nav-tab px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition') + (isUsersBtn && !canSeeUsers ? ' hidden' : '');
+      });
+      document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+        const isUsersBtn = btn.id === 'bottomNavUsers' || btn.dataset.tab === 'users';
+        const active = btn.dataset.tab === name;
+        btn.className = (active ? 'bottom-nav-btn flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-xl bg-tealbrand-700 text-white transition' : 'bottom-nav-btn flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-xl text-slate-300 hover:bg-white/10 transition') + (isUsersBtn && !canSeeUsers ? ' hidden' : '');
+      });
+      document.querySelectorAll('.tab-view').forEach(sec => sec.classList.toggle('hidden', sec.id !== 'tab-' + name || (sec.id === 'tab-users' && !canSeeUsers)));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderAll();
+    }
+
+    function addCustomSection(e) {
+      e.preventDefault();
+      if (!isMaintManager(currentUser)) return showToast('إضافة الأقسام لمدير الصيانة فقط');
+      const val = document.getElementById('newSectionInput').value.trim();
+      if (!val) return;
+      if (!state.customSections.includes(val)) { state.customSections.push(val); saveState(); renderAll(); showToast('تمت إضافة القسم'); }
+      document.getElementById('newSectionInput').value = '';
+    }
+    function removeCustomSection(sec) {
+      if (!isMaintManager(currentUser)) return showToast('حذف الأقسام لمدير الصيانة فقط');
+      state.customSections = state.customSections.filter(s => s !== sec); saveState(); renderAll();
+    }
+
+    function addFault(e) {
+      e.preventDefault();
+      const farmVal = document.getElementById('fFarm').value;
+      if (!canAddFault(currentUser, farmVal)) {
+        return showToast(`غير مسموح لدورك (${currentUser?.title || '-'}) بإضافة أعطال في ${farmVal}`);
+      }
+      const id = 'FLT-' + (100 + Math.floor(Math.random() * 899));
+      const rawCode = (document.getElementById('fAssetCode').value || '').trim().toUpperCase();
+      const unitVal = document.getElementById('fUnit').value.trim();
+      const entry = {
+        id,
+        date: document.getElementById('fDate').value || todayISO(),
+        farm: farmVal,
+        unit: unitVal,
+        assetCode: rawCode || unitVal.toUpperCase(),
+        section: document.getElementById('fSection').value,
+        priority: document.getElementById('fPriority').value,
+        engineer: document.getElementById('fEng').value.trim(),
+        tech: document.getElementById('fTech').value.trim(),
+        oracleWo: document.getElementById('fOracleWo').value.trim() || '-',
+        partMode: document.getElementById('fPartMode').value || 'صيانة حالية',
+        desc: document.getElementById('fDesc').value.trim(),
+        notes: document.getElementById('fNotes').value.trim() || '-',
+        status: 'مفتوح',
+        reportedBy: currentUser ? currentUser.label : '-'
+      };
+      state.faults.unshift(entry); saveState(); e.target.reset(); initDefaultDates();
+      applyAuthState();
+      enqueueAndSync('Faults', entry); showToast('تم تسجيل البلاغ ' + id);
+    }
+
+    function handleFaultCloseAction(id) {
+      const f = state.faults.find(x => x.id === id);
+      if (!f) return;
+      if (!canRequestOrCloseFault(currentUser, f.farm)) {
+        return showToast('غير مسموح لك بإغلاق أو فتح هذا العطل حسب صلاحياتك');
+      }
+      if (isSupervisor(currentUser)) {
+        f.status = 'بانتظار تأكيد المدير';
+      } else if (isMaintManager(currentUser)) {
+        f.status = f.status === 'مغلق' ? 'مفتوح' : 'مغلق';
+      } else {
+        f.status = f.status === 'مغلق' ? 'مفتوح' : 'مغلق';
+      }
+      saveState(); renderAll();
+      enqueueAndSync('Faults', f);
+      showToast('تم تحديث الحالة: ' + f.status);
+    }
+
+    function deleteFaultItem(id) {
+      const f = state.faults.find(x => x.id === id);
+      if (!f || !canDeleteFault(currentUser, f.farm)) return showToast('غير مسموح بحذف هذا العطل حسب صلاحياتك');
+      state.faults = state.faults.filter(x => x.id !== id);
+      saveState(); renderAll();
+      enqueueAndSync('Faults', { id }, 'delete_record');
+      showToast('تم حذف البلاغ');
+    }
+
+    function addPmLog(e) {
+      e.preventDefault();
+      if (!canAddPM(currentUser)) return showToast('الصيانة الوقائية متاحة لمدير الصيانة والمشرف فقط');
+      const entry = {
+        id: 'PM-' + (100 + Math.floor(Math.random() * 899)), date: document.getElementById('pDate').value || todayISO(),
+        farm: document.getElementById('pFarm').value, house: document.getElementById('pHouse').value.trim(),
+        engineer: document.getElementById('pEng').value.trim(), tech: document.getElementById('pTech').value.trim(),
+        nature: document.getElementById('pNature').value.trim(), section: document.getElementById('pSection').value,
+        equipment: document.getElementById('pEquipment').value.trim(), notes: document.getElementById('pNotes').value.trim() || '-',
+        reportedBy: currentUser ? currentUser.label : '-'
+      };
+      state.pmLogs.unshift(entry); saveState(); e.target.reset(); initDefaultDates();
+      applyAuthState();
+      renderAll(); enqueueAndSync('PM_Logs', entry); showToast('تم حفظ سجل الفحص');
+    }
+
+    function deletePmLog(id) {
+      if (!isMaintManager(currentUser)) return showToast('الحذف لمدير الصيانة فقط');
+      state.pmLogs = state.pmLogs.filter(p => p.id !== id); saveState(); renderAll();
+      enqueueAndSync('PM_Logs', { id }, 'delete_record');
+    }
+
+    function addPrepItem(e) {
+      e.preventDefault();
+      const farm = document.getElementById('prFarm').value;
+      if (!canManagePrep(currentUser, farm)) return showToast('غير مسموح بتعديل نواقص هذه المزرعة');
+      const entry = {
+        id: 'PRP-' + (100 + Math.floor(Math.random() * 899)),
+        farm,
+        sanDate: document.getElementById('prSanDate').value,
+        recvDate: document.getElementById('prRecvDate').value,
+        shortages: document.getElementById('prShortages').value.trim(),
+        installs: document.getElementById('prInstalls').value.trim() || '-',
+        manpower: document.getElementById('prManpower').value.trim() || '-',
+        status: document.getElementById('prStatus').value,
+        reportedBy: currentUser ? currentUser.label : '-'
+      };
+      state.prepPlans = state.prepPlans || [];
+      state.prepPlans.unshift(entry);
+      saveState(); e.target.reset(); initDefaultDates(); applyAuthState(); renderAll();
+      enqueueAndSync('Prep_Plans', entry); showToast('تم حفظ خطة التجهيز');
+    }
+    function deletePrepItem(id) {
+      const p = (state.prepPlans || []).find(x => x.id === id);
+      if (!p || !canManagePrep(currentUser, p.farm)) return showToast('غير مسموح بحذف هذه الخطة');
+      state.prepPlans = (state.prepPlans || []).filter(x => x.id !== id);
+      saveState(); renderAll();
+      enqueueAndSync('Prep_Plans', { id }, 'delete_record');
+    }
+
+    function addManualItem(e) {
+      e.preventDefault();
+      if (!canManageInventory(currentUser)) return showToast('المخازن لمدير الصيانة فقط');
+      const code = document.getElementById('mCode').value.trim();
+      const name = document.getElementById('mName').value.trim();
+      const unit = document.getElementById('mUnit').value.trim() || 'قطعة';
+      const qty = Math.max(0, parseInt(document.getElementById('mQty').value, 10) || 0);
+      const min = Math.max(0, parseInt(document.getElementById('mMin').value, 10) || 0);
+      const existing = state.inventory.find(x => x.code.toLowerCase() === code.toLowerCase());
+      if (existing) { existing.qty += qty; existing.name = name || existing.name; existing.unit = unit; existing.min = min; }
+      else state.inventory.push({ code, name, unit, qty, min });
+      saveState(); e.target.reset(); renderAll(); showToast('تم حفظ الصنف');
+    }
+
+    function parsePastedText(raw) {
+      return raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
+        const p = l.split(/\t|,|;/).map(x => x.trim()).filter(Boolean);
+        if (p.length < 2) return null;
+        const qi = p.findIndex((x, i) => i > 0 && !Number.isNaN(Number(x.replace(/,/g, ''))));
+        const qty = qi >= 0 ? Math.max(0, Math.round(Number(p[qi].replace(/,/g, '')))) : 0;
+        const unit = qi > 2 ? p[qi - 1] : 'قطعة';
+        const name = p.slice(1, qi > 1 ? qi : undefined).filter(x => x !== unit).join(' ') || p[0];
+        return { code: p[0], name, unit, qty, min: 2 };
+      }).filter(Boolean);
+    }
+    function previewPaste() {
+      parsedRows = parsePastedText(document.getElementById('pasteInput').value);
+      document.getElementById('pastePreview').innerHTML = parsedRows.length
+        ? parsedRows.map(r => `<span class="px-2.5 py-1 rounded-full bg-tealbrand-50 text-tealbrand-900 border border-tealbrand-200 font-bold">${esc(r.code)}: ${esc(r.name)} (${r.qty})</span>`).join('')
+        : 'لا توجد صفوف صالحة.';
+    }
+    function applyPaste() {
+      if (!canManageInventory(currentUser)) return showToast('المخازن لمدير الصيانة فقط');
+      parsedRows = parsePastedText(document.getElementById('pasteInput').value);
+      if (!parsedRows.length) return;
+      parsedRows.forEach(r => { const hit = state.inventory.find(x => x.code.toLowerCase() === r.code.toLowerCase()); if (hit) hit.qty += r.qty; else state.inventory.push(r); });
+      saveState(); document.getElementById('pasteInput').value = ''; document.getElementById('pastePreview').innerHTML = ''; renderAll(); showToast('تم الدمج');
+    }
+
+    function issuePart(e) {
+      e.preventDefault();
+      if (!canManageInventory(currentUser)) return showToast('الصرف لمدير الصيانة فقط');
+      const code = document.getElementById('iPart').value;
+      const farm = document.getElementById('iFarm').value;
+      const house = document.getElementById('iHouse').value.trim();
+      const qty = Math.max(1, parseInt(document.getElementById('iQty').value, 10) || 1);
+      const faultId = document.getElementById('iFaultLink').value;
+      const item = state.inventory.find(x => x.code === code);
+      if (!item || item.qty < qty) return showToast('الرصيد غير كافٍ');
+      const linkedFault = faultId ? state.faults.find(f => f.id === faultId) : null;
+      item.qty -= qty;
+      const rep = {
+        id: 'REP-' + (100 + Math.floor(Math.random() * 899)),
+        date: document.getElementById('iDate').value || todayISO(), farm, house, code: item.code, name: item.name, qty,
+        faultId: linkedFault ? `${linkedFault.id} (${linkedFault.oracleWo})` : '-',
+        engineer: document.getElementById('iEng').value.trim() || currentUser.label,
+        reason: document.getElementById('iReason').value.trim()
+      };
+      state.replaced.unshift(rep);
+      if (linkedFault) {
+        linkedFault.partMode = 'قطعة غيار مصروفة';
+        if (document.getElementById('iCloseFault').checked && canRequestOrCloseFault(currentUser, linkedFault.farm)) {
+          linkedFault.status = isSupervisor(currentUser) ? 'بانتظار تأكيد المدير' : 'مغلق';
+        }
+      }
+      saveState(); state.selectedFarm = farm; renderAll(); enqueueAndSync('Replaced_Parts', rep); showToast('تم الصرف والخصم');
+    }
+
+    function handleResetFaults() {
+      if (!canResetAllFaults(currentUser)) return showToast('متاح لمدير الصيانة فقط');
+      const btn = document.getElementById('resetFaultsBtn');
+      if (!resetConfirmArmed) {
+        resetConfirmArmed = true; btn.textContent = 'تأكيد نهائي: امسح الأعطال!';
+        setTimeout(() => { resetConfirmArmed = false; btn.innerHTML = '<i class="fa-solid fa-rotate-left"></i><span>تصفير الأعطال</span>'; }, 7000);
+        return;
+      }
+      state.faults = []; saveState(); resetConfirmArmed = false; renderAll(); pushFullBundleToSheet(true); showToast('تم تصفير الأعطال');
+    }
+
+    function loadSyncConfig() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem(SYNC_KEY) || '{}');
+        if (!cfg.url) cfg.url = DEFAULT_SYNC_URL;
+        return cfg;
+      } catch { return { url: DEFAULT_SYNC_URL, token: '', auto: true }; }
+    }
+    function saveSyncConfig(e) {
+      e.preventDefault();
+      localStorage.setItem(SYNC_KEY, JSON.stringify({
+        url: document.getElementById('syncUrlInput').value.trim() || DEFAULT_SYNC_URL,
+        token: document.getElementById('syncTokenInput').value.trim(),
+        auto: document.getElementById('syncAutoToggle').checked
+      }));
+      renderSyncUI(); showToast('تم حفظ إعدادات المزامنة');
+    }
+    function enqueueAndSync(sheet, record, action = 'upsert') {
+      const cfg = loadSyncConfig();
+      const qItem = { id: 'Q-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), action, sheet, record, recordId: record.id || '', actor: currentUser?.label || '-', actorRole: currentUser?.title || '', farm: record.farm || '' };
+      state.syncQueue.push(qItem);
+      saveState(); renderSyncUI();
+      if (cfg.url && cfg.auto !== false) flushSyncQueue(true);
+    }
+    async function flushSyncQueue(silent = false) {
+      const cfg = loadSyncConfig();
+      if (!cfg.url) return !silent && showToast('أدخل رابط Web App أولاً');
+      const queue = [...state.syncQueue];
+      if (!queue.length) return !silent && showToast('لا توجد حركات معلّقة');
+      const remaining = [];
+      for (const item of queue) {
+        try { await fetch(cfg.url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...item, token: cfg.token || '' }) }); }
+        catch { remaining.push(item); }
+      }
+      state.syncQueue = remaining; state.lastSyncAt = new Date().toLocaleString('ar-EG'); saveState(); renderSyncUI();
+      if (!silent) showToast('تمت المزامنة');
+    }
+    function renderSyncUI() {
+      const cfg = loadSyncConfig();
+      document.getElementById('syncUrlInput').value = cfg.url || '';
+      document.getElementById('syncTokenInput').value = cfg.token || '';
+      document.getElementById('syncAutoToggle').checked = cfg.auto !== false;
+      document.getElementById('syncQueueBadge').textContent = 'معلّق في الطابور: ' + state.syncQueue.length;
+      const pBadge = document.getElementById('pendingLocalBadge');
+      if (pBadge) {
+        pBadge.textContent = 'معلّق محلياً: ' + state.syncQueue.length;
+        pBadge.classList.toggle('hidden', state.syncQueue.length === 0);
+      }
+      document.getElementById('syncStatusBox').textContent = `متصل تلقائياً: ${cfg.url} • آخر مزامنة: ${state.lastSyncAt || 'لم تتم بعد'}`;
+    }
+
+    function exportJSON() {
+      const bundle = { kind: 'cpc_poultry_full_bundle', exportedAt: new Date().toISOString(), state, customUsers: JSON.parse(localStorage.getItem(USERS_KEY) || '[]'), syncConfig: loadSyncConfig() };
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' }));
+      a.download = `CPC-Poultry-Full-${todayISO()}.json`; a.click();
+    }
+    function downloadHTMLWithUsers() {
+      const customUsers = loadUsers().filter(u => !DEFAULT_USERS.some(d => d.username === u.username));
+      const safeJSON = JSON.stringify(customUsers).replace(/</g, '\\u003c');
+      let html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      html = html.replace(/const EMBEDDED_USERS = \[[\s\S]*?\];/, `const EMBEDDED_USERS = ${safeJSON};`);
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const fileName = `CPC-Poultry-v9-2-${todayISO()}.html`;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName; a.click();
+      showToast('تم تحميل نسخة HTML بالحسابات');
+      return { blob, fileName };
+    }
+    async function shareHTMLWithUsers() {
+      const { blob, fileName } = downloadHTMLWithUsers();
+      try {
+        const file = new File([blob], fileName, { type: 'text/html' });
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+          await navigator.share({ title: 'CPC Poultry — نسخة بالحسابات', files: [file] });
+          return;
+        }
+      } catch (err) { if (err?.name === 'AbortError') return; }
+      showToast('تم تجهيز النسخة للإرسال');
+    }
+    function importJSON(e) {
+      const file = e.target.files?.[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (parsed?.kind === 'cpc_poultry_full_bundle' && parsed.state) {
+            state = { ...defaultState(), ...parsed.state };
+            if (Array.isArray(parsed.customUsers)) saveUsersArray(parsed.customUsers);
+            if (parsed.syncConfig?.url) localStorage.setItem(SYNC_KEY, JSON.stringify(parsed.syncConfig));
+          } else state = { ...defaultState(), ...parsed };
+          saveState(); renderAll(); showToast('تمت الاستعادة');
+        } catch { showToast('ملف غير صالح'); }
+      };
+      r.readAsText(file); e.target.value = '';
+    }
+    function copyAppsScriptCode() { const el = document.getElementById('appsScriptTemplate'); el.select(); document.execCommand('copy'); showToast('تم النسخ'); }
+    async function pushFullBundleToSheet(silent = false) {
+      if (!canPushFullBundle(currentUser)) return !silent && showToast('رفع الكل للشيت متاح لمدير الصيانة فقط');
+      const cfg = loadSyncConfig(); if (!cfg.url) return;
+      const customUsers = loadUsers().filter(u => !DEFAULT_USERS.some(d => d.username === u.username));
+      try {
+        await fetch(cfg.url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'save_bundle', actorRole: currentUser.title, token: cfg.token || '', state, users: customUsers }) });
+        state.lastSyncAt = new Date().toLocaleString('ar-EG'); saveState(); renderSyncUI();
+        if (!silent) showToast('تم الرفع للشيت');
+      } catch { if (!silent) showToast('تعذر الرفع'); }
+    }
+    function mergeCustomUsersFromRemote(remoteUsers) {
+      if (!Array.isArray(remoteUsers)) return;
+      const localCustom = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+      const map = new Map();
+      (Array.isArray(localCustom) ? localCustom : []).forEach(u => {
+        if (u && u.username) map.set(String(u.username).toLowerCase(), u);
+      });
+      remoteUsers.forEach(u => {
+        if (!u || !u.username) return;
+        const key = String(u.username).toLowerCase();
+        if (DEFAULT_USERS.some(d => d.username.toLowerCase() === key)) return;
+        const prev = map.get(key) || {};
+        map.set(key, { ...prev, ...u });
+      });
+      saveUsersArray([...map.values()]);
+      if (currentUser) {
+        const refreshed = users.find(u => u.username.toLowerCase() === String(currentUser.username).toLowerCase());
+        if (refreshed) {
+          currentUser = refreshed;
+          if (currentUser.locked) { logout(); return; }
+        }
+      }
+    }
+
+    async function pullFullBundleFromSheet(silent = false) {
+      const cfg = loadSyncConfig(); if (!cfg.url) return;
+      try {
+        const res = await fetch(cfg.url, { cache: 'no-store' });
+        const rawText = await res.text();
+        let data = {};
+        try { data = JSON.parse(rawText); } catch { data = {}; }
+        if (data?.state) {
+          const mergedQueue = Array.isArray(state.syncQueue) ? state.syncQueue : [];
+          state = { ...defaultState(), ...data.state };
+          if (!Array.isArray(state.syncQueue) || !state.syncQueue.length) state.syncQueue = mergedQueue;
+          saveState();
+        }
+        const remoteUsers = Array.isArray(data?.users) ? data.users : (Array.isArray(data?.customUsers) ? data.customUsers : []);
+        if (remoteUsers.length) mergeCustomUsersFromRemote(remoteUsers);
+        state.lastSyncAt = new Date().toLocaleString('ar-EG');
+        saveState();
+        applyAuthState();
+        renderAll();
+        if (!silent) showToast('تم سحب البيانات والحسابات من الشيت');
+      } catch {
+        if (!silent) showToast('تعذر السحب من الشيت');
+      }
+    }
+    function copyFarmWhatsApp() { const b = document.getElementById('farmReportBox'); b.select(); document.execCommand('copy'); showToast('تم النسخ'); }
+    function exportCSV() {
+      const rows = [
+        ['النوع', 'التاريخ', 'المزرعة', 'الوحدة', 'كود المعدة', 'القسم', 'مسجّل البلاغ', 'الوصف والملاحظات', 'الحالة'],
+        ...state.faults.map(f => ['عطل', f.date, f.farm, f.unit, f.assetCode || '-', f.section, f.reportedBy || '-', `${f.desc} - ${f.notes}`, f.status]),
+        ...state.pmLogs.map(p => ['PM', p.date, p.farm, p.house, p.equipment, p.section, p.reportedBy || '-', `${p.nature} - ${p.notes}`, 'مسجل']),
+        ...(state.prepPlans || []).map(x => ['تجهيز', x.sanDate, x.farm, '-', '-', 'تطهير/نواقص', x.reportedBy || '-', `${x.shortages} | ${x.installs}`, x.status])
+      ];
+      const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = `CPC-Poultry-${todayISO()}.csv`; a.click();
+    }
+
+    function priorityClass(p) { return p === 'P1' ? 'bg-rose-100 text-rose-800 border border-rose-200' : p === 'P2' ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200'; }
+
+    function renderUsersTable() {
+      const isAdm = canManageUsers(currentUser);
+      const navUsers = document.getElementById('navTabUsers');
+      const mobUsers = document.getElementById('bottomNavUsers');
+      const usersSec = document.getElementById('tab-users');
+      if (navUsers) navUsers.classList.toggle('hidden', !isAdm);
+      if (mobUsers) mobUsers.classList.toggle('hidden', !isAdm);
+      if (!isAdm && usersSec) usersSec.classList.add('hidden');
+      document.getElementById('usersAdminBadge').textContent = isAdm ? 'صلاحية كاملة لإدارة الحسابات' : 'عرض فقط (التعديل لمدير الصيانة)';
+      document.getElementById('adminAddUserForm').classList.toggle('hidden', !isAdm);
+      document.getElementById('usersTableBody').innerHTML = users.map(u => `
+        <tr class="${u.locked ? 'bg-rose-50/50 text-slate-400' : ''}">
+          <td class="py-3 px-3 font-bold">${esc(u.name || u.username)}</td>
+          <td class="py-3 px-3 font-mono">${esc(u.email || '-')}</td>
+          <td class="py-3 px-3">${esc(u.title)}</td>
+          <td class="py-3 px-3">${esc(u.farm || 'كل القطاع')}</td>
+          <td class="py-3 px-3">${u.locked ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-700">مقفول</span>' : '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-700">نشط</span>'}</td>
+          <td class="py-3 px-3 no-print">
+            ${isAdm && u.username !== 'admin' ? `
+              <button type="button" onclick="toggleLockUser('${esc(u.username)}')" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-900 font-bold ml-1">${u.locked ? 'فتح' : 'قفل'}</button>
+              <button type="button" onclick="deleteUserAccount('${esc(u.username)}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-800 font-bold">مسح</button>
+            ` : '<span class="text-[11px] text-slate-400">-</span>'}
+          </td>
+        </tr>`).join('');
+    }
+
+    function renderAll() {
+      const visibleFaults = state.faults.filter(f => canViewFarmFault(currentUser, f.farm));
+      const openFaults = visibleFaults.filter(f => f.status === 'مفتوح').length;
+      const p1Count = visibleFaults.filter(f => f.status === 'مفتوح' && f.priority === 'P1').length;
+      const pendingConfirm = visibleFaults.filter(f => f.status === 'بانتظار تأكيد المدير').length;
+      document.getElementById('kpiOpenFaults').textContent = openFaults;
+      document.getElementById('kpiP1Count').textContent = 'P1 حرجة: ' + p1Count;
+      document.getElementById('kpiPendingConfirm').textContent = 'بانتظار تأكيد المدير: ' + pendingConfirm;
+      const hdrPend = document.getElementById('pendingConfirmHeaderBadge');
+      if (hdrPend) hdrPend.textContent = pendingConfirm ? `• (${pendingConfirm} إغلاق بانتظار تأكيدك)` : '';
+      document.getElementById('kpiInvItems').textContent = state.inventory.length;
+      document.getElementById('kpiInvUnits').textContent = 'إجمالي الوحدات: ' + state.inventory.reduce((s, x) => s + x.qty, 0);
+      document.getElementById('kpiLowStock').textContent = 'نواقص تحت الحد: ' + state.inventory.filter(x => x.qty <= x.min).length;
+      document.getElementById('kpiReplaced').textContent = state.replaced.reduce((s, x) => s + x.qty, 0);
+      document.getElementById('kpiPmCount').textContent = `سجلات فحص PM: ${state.pmLogs.length} • خطط تجهيز: ${(state.prepPlans || []).length}`;
+
+      document.getElementById('faultPermHint').textContent = currentUser
+        ? (isMaintManager(currentUser) ? 'صلاحية كاملة: إضافة، تأكيد إغلاق، حذف، ورفع الشيت' :
+           isSectorViewer(currentUser) ? 'عرض فقط (مدير/نائب قطاع)' :
+           isSupervisor(currentUser) ? 'إضافة أعطال وPM + طلب إغلاق (بانتظار تأكيد المدير)' :
+           isProdLead(currentUser) ? 'إضافة/إزالة أعطال ونواقص مزارع الإنتاج (3–7) فقط' :
+           isRearLead(currentUser) ? 'إضافة/إزالة أعطال ونواقص مزارع التربية (1–2) فقط' :
+           isOpsLead(currentUser) ? 'عرض وتسجيل أعطال فقط' : currentUser.title)
+        : '';
+
+      document.getElementById('infraBody').innerHTML = INFRA.map(r => `<tr class="hover:bg-slate-50"><td class="py-3 px-4 font-bold">${esc(r.unit)}</td><td class="py-3 px-4 text-slate-600">${esc(r.spec)}</td><td class="py-3 px-4">${esc(r.feed)}</td><td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-black ${priorityClass('P1')}">P1</span></td></tr>`).join('');
+
+      const secOpts = state.customSections.map(s => `<option>${esc(s)}</option>`).join('');
+      document.getElementById('fSection').innerHTML = secOpts; document.getElementById('pSection').innerHTML = secOpts;
+      document.getElementById('customSectionsList').innerHTML = state.customSections.map(s => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-xs font-bold border border-slate-200">${esc(s)}${isMaintManager(currentUser) ? `<button type="button" onclick="removeCustomSection('${esc(s)}')" class="text-rose-600 font-black">×</button>` : ''}</span>`).join('');
+
+      const codesSet = new Set(['TR-1000', 'TR-500', 'TR-400', 'TR-350', 'WELL-50HP', ...state.faults.map(f => (f.assetCode || '').trim().toUpperCase()).filter(Boolean)]);
+      document.getElementById('assetCodeList').innerHTML = [...codesSet].map(c => `<option value="${esc(c)}"></option>`).join('');
+
+      const selectedMonth = document.getElementById('repeatMonthInput')?.value || currentMonthISO();
+      const monthFaults = visibleFaults.filter(f => (f.date || '').startsWith(selectedMonth));
+      const groups = new Map();
+      monthFaults.forEach(f => {
+        const key = (f.assetCode || f.unit || '').trim().toUpperCase();
+        if (!key) return;
+        const g = groups.get(key) || { code: key, count: 0, section: f.section, lastDesc: f.desc, places: new Set() };
+        g.count += 1; g.places.add(`${f.farm} (${f.unit})`); g.lastDesc = f.desc; groups.set(key, g);
+      });
+      const repeatList = [...groups.values()].sort((a, b) => b.count - a.count);
+      document.getElementById('repeatFaultsBody').innerHTML = repeatList.length
+        ? repeatList.map(g => {
+            const isAlert = g.count >= 2;
+            return `<tr class="${isAlert ? 'bg-rose-50/80 ring-1 ring-inset ring-rose-200' : 'hover:bg-slate-50'}">
+              <td class="py-3 px-3 font-mono font-black ${isAlert ? 'text-rose-700' : 'text-navy-900'}">${esc(g.code)}</td>
+              <td class="py-3 px-3 text-slate-700">${esc([...g.places].join(' • '))}</td>
+              <td class="py-3 px-3 text-slate-600">${esc(g.section)}</td>
+              <td class="py-3 px-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-black ${isAlert ? 'bg-rose-600 text-white animate-pulse' : 'bg-slate-100 text-slate-700'}">${g.count} مرات</span></td>
+              <td class="py-3 px-3 text-slate-700">${esc(g.lastDesc)}</td>
+              <td class="py-3 px-3">${isAlert ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-rose-100 text-rose-800 border border-rose-300">متكرر — يحتاج مراجعة جذرية</span>' : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">مرة واحدة</span>'}</td>
+            </tr>`;
+          }).join('')
+        : '<tr><td colspan="6" class="py-6 text-center text-slate-400">لا توجد أعطال مسجلة في هذا الشهر.</td></tr>';
+
+      document.getElementById('farmSelector').innerHTML = FARMS.map(f => {
+        const active = state.selectedFarm === f.name;
+        return `<button type="button" onclick="state.selectedFarm='${f.name}';renderAll();" class="p-3 rounded-xl border text-right transition ${active ? 'bg-navy-900 text-white border-navy-900 shadow' : 'bg-slate-50 hover:bg-tealbrand-50 text-navy-900 border-slate-200'}"><div class="flex items-center justify-between"><span class="font-black text-sm">${f.name}</span><span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${active ? 'bg-tealbrand-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${f.houses} عنابر</span></div><p class="text-[11px] mt-1 ${active ? 'text-tealbrand-200' : 'text-slate-500'}">${f.type} • ذكور: ${f.maleFeed}</p></button>`;
+      }).join('');
+
+      const f = FARMS.find(x => x.name === state.selectedFarm) || FARMS[0];
+      document.getElementById('farmDetails').innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3"><h3 class="text-lg font-black">مواصفات ${f.name} (${f.houses} عنابر × 120م)</h3><span class="text-xs font-bold px-2.5 py-1 rounded-full bg-tealbrand-50 text-tealbrand-900 border border-tealbrand-200">${f.transformer}</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"><div class="p-3 rounded-xl bg-slate-50 border"><strong>النشاط:</strong> ${f.type} • <strong>البياضات:</strong> ${f.nests ? 'يوجد' : 'لا يوجد'}</div><div class="p-3 rounded-xl bg-slate-50 border ${!f.sideFans ? 'text-rose-700 font-bold bg-rose-50 border-rose-200' : ''}"><strong>التهوية:</strong> ${f.sideFans ? 'EM36 + EM52' : 'بدون مراوح جانبية أو هوايات'}</div><div class="p-3 rounded-xl bg-slate-50 border sm:col-span-2"><strong>ذكور:</strong> ${f.maleFeed} • <strong>تكييفات:</strong> غرفة الأدوية / تبخير البيض / ثلاجة البيض</div></div>`;
+
+      const farmFaults = visibleFaults.filter(x => x.farm === f.name);
+      const farmRep = state.replaced.filter(r => r.farm === f.name);
+      document.getElementById('farmReportBox').value =
+        `CPC Poultry — شركة القاهرة للدواجن | تقرير ${f.name} (${todayISO()})\n` +
+        `العنابر: ${f.houses} × 120م | ${f.type} | ${f.transformer}\n` +
+        `الأعطال المفتوحة: ${farmFaults.filter(x => x.status === 'مفتوح').length} | قطع مستبدلة: ${farmRep.reduce((s, r) => s + r.qty, 0)}\n` +
+        (farmFaults.length ? farmFaults.map(x => ` - [${x.id}] ${x.unit} (${x.assetCode || '-'}) | ${x.desc} (مبلّغ: ${x.reportedBy || '-'})`).join('\n') : ' - لا توجد أعطال');
+
+      document.getElementById('farmReplacedBody').innerHTML = farmRep.length
+        ? farmRep.map(r => `<tr><td class="py-2.5 px-3">${esc(r.date)}</td><td class="py-2.5 px-3">${esc(r.house)}</td><td class="py-2.5 px-3 font-bold">${esc(r.name)}</td><td class="py-2.5 px-3 font-black text-tealbrand-700">${r.qty}</td><td class="py-2.5 px-3">${esc(r.reason)}</td></tr>`).join('')
+        : '<tr><td colspan="5" class="py-6 text-center text-slate-400">لا توجد قطع مستبدلة.</td></tr>';
+
+      document.getElementById('faultsBody').innerHTML = visibleFaults.length
+        ? visibleFaults.map(x => {
+            const closeBtn = canRequestOrCloseFault(currentUser, x.farm)
+              ? (isSupervisor(currentUser)
+                  ? `<button type="button" onclick="handleFaultCloseAction('${esc(x.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-bold">طلب إغلاق</button>`
+                  : `<button type="button" onclick="handleFaultCloseAction('${esc(x.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 font-bold">${x.status === 'مغلق' ? 'فتح' : (x.status === 'بانتظار تأكيد المدير' ? 'تأكيد الإغلاق' : 'إغلاق')}</button>`)
+              : '';
+            const delBtn = canDeleteFault(currentUser, x.farm) ? `<button type="button" onclick="deleteFaultItem('${esc(x.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">مسح</button>` : '';
+            const statusCls = x.status === 'مفتوح' ? 'bg-amber-100 text-amber-800' : (x.status === 'بانتظار تأكيد المدير' ? 'bg-purple-100 text-purple-900' : 'bg-emerald-100 text-emerald-800');
+            return `<tr>
+              <td class="py-3 px-3 whitespace-nowrap">${esc(x.date)}</td>
+              <td class="py-3 px-3 font-mono font-bold">${esc(x.id)}</td>
+              <td class="py-3 px-3 font-mono font-bold text-tealbrand-800 whitespace-nowrap">${esc(x.assetCode || '-')}</td>
+              <td class="py-3 px-3 font-bold whitespace-nowrap">${esc(x.farm)} — ${esc(x.unit)}</td>
+              <td class="py-3 px-3">${esc(x.section)}</td>
+              <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-black ${priorityClass(x.priority)}">${esc(x.priority)}</span></td>
+              <td class="py-3 px-3"><span class="font-bold block">${esc(x.engineer)}</span><span class="text-[11px] text-slate-500">${esc(x.tech)}</span></td>
+              <td class="py-3 px-3 font-semibold text-tealbrand-900 whitespace-nowrap">${esc(x.reportedBy || '-')}</td>
+              <td class="py-3 px-3 font-mono">${esc(x.oracleWo)}</td>
+              <td class="py-3 px-3 min-w-[200px]"><span class="font-bold block">${esc(x.desc)}</span><span class="text-[11px] text-slate-500 block">ملاحظات: ${esc(x.notes)}</span></td>
+              <td class="py-3 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${x.partMode === 'قطعة غيار مصروفة' ? 'bg-tealbrand-100 text-tealbrand-900' : 'bg-slate-100 text-slate-700'}">${esc(x.partMode)}</span></td>
+              <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${statusCls}">${esc(x.status)}</span></td>
+              <td class="py-3 px-3 no-print whitespace-nowrap space-x-1 space-x-reverse">${closeBtn}${delBtn}</td>
+            </tr>`;
+          }).join('')
+        : '<tr><td colspan="13" class="py-8 text-center text-slate-400">السجل فارغ.</td></tr>';
+
+      document.getElementById('pmBody').innerHTML = state.pmLogs.length
+        ? state.pmLogs.map(p => `<tr><td class="py-3 px-3">${esc(p.date)}</td><td class="py-3 px-3 font-bold">${esc(p.farm)}</td><td class="py-3 px-3">${esc(p.house)}</td><td class="py-3 px-3 font-bold">${esc(p.engineer)}</td><td class="py-3 px-3">${esc(p.tech)}</td><td class="py-3 px-3 font-semibold text-tealbrand-900">${esc(p.reportedBy || '-')}</td><td class="py-3 px-3">${esc(p.nature)}</td><td class="py-3 px-3">${esc(p.section)}</td><td class="py-3 px-3 font-bold text-tealbrand-800">${esc(p.equipment)}</td><td class="py-3 px-3">${esc(p.notes)}</td><td class="py-3 px-3 no-print">${isMaintManager(currentUser) ? `<button type="button" onclick="deletePmLog('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">حذف</button>` : '-'}</td></tr>`).join('')
+        : '<tr><td colspan="11" class="py-6 text-center text-slate-400">لا توجد سجلات PM.</td></tr>';
+
+      const preps = (state.prepPlans || []).filter(x => canViewFarmFault(currentUser, x.farm));
+      document.getElementById('prepBody').innerHTML = preps.length
+        ? preps.map(x => `<tr>
+            <td class="py-3 px-3 font-bold">${esc(x.farm)}</td>
+            <td class="py-3 px-3 font-mono">${esc(x.sanDate)}</td>
+            <td class="py-3 px-3 font-mono">${esc(x.recvDate)}</td>
+            <td class="py-3 px-3">${esc(x.shortages)}</td>
+            <td class="py-3 px-3">${esc(x.installs)}</td>
+            <td class="py-3 px-3">${esc(x.manpower)}</td>
+            <td class="py-3 px-3 text-tealbrand-900 font-semibold">${esc(x.reportedBy || '-')}</td>
+            <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-tealbrand-100 text-tealbrand-900">${esc(x.status)}</span></td>
+            <td class="py-3 px-3 no-print">${canManagePrep(currentUser, x.farm) ? `<button type="button" onclick="deletePrepItem('${esc(x.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">حذف</button>` : '-'}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="9" class="py-6 text-center text-slate-400">لا توجد خطط تجهيز مسجلة بعد.</td></tr>';
+
+      document.getElementById('iPart').innerHTML = state.inventory.map(i => `<option value="${esc(i.code)}">${esc(i.code)} — ${esc(i.name)} (${i.qty})</option>`).join('');
+      document.getElementById('iFaultLink').innerHTML = '<option value="">بدون ربط</option>' + state.faults.map(f => `<option value="${esc(f.id)}">${esc(f.id)} — ${esc(f.farm)}</option>`).join('');
+      document.getElementById('invBody').innerHTML = state.inventory.map(i => {
+        const low = i.qty <= i.min;
+        return `<tr class="${low ? 'bg-rose-50/40' : ''}"><td class="py-3 px-4 font-mono">${esc(i.code)}</td><td class="py-3 px-4 font-bold">${esc(i.name)}</td><td class="py-3 px-4">${esc(i.unit)}</td><td class="py-3 px-4 font-black ${low ? 'text-rose-600' : 'text-tealbrand-700'}">${i.qty}</td><td class="py-3 px-4">${i.min}</td><td class="py-3 px-4">${low ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-rose-100 text-rose-800">نواقص</span>' : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">متوفر</span>'}</td></tr>`;
+      }).join('');
+      renderUsersTable();
+      renderSyncUI();
+    }
+
+    initDefaultDates();
+    const savedUser = sessionStorage.getItem(AUTH_KEY);
+    if (savedUser) currentUser = users.find(u => u.username === savedUser && !u.locked) || null;
+    applyAuthState();
+    renderAll();
+    setInterval(() => { if (currentUser) pullFullBundleFromSheet(true); }, 25000);
+  </script>
+</body>
+</html>
